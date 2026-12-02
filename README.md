@@ -14,6 +14,7 @@ Plasma 6.7.3, PipeWire 1.6.8, WirePlumber 0.5.18.
 | [`dsp-lite/`](dsp-lite/README.md) | **Audio enhancement.** Runs the official ASUS/Dolby tuning for this codec on native PipeWire — no EasyEffects. Adds WebRTC microphone enhancement and one Plasma tray applet for both. | **recommended** |
 | [`paddle-m1m2/`](paddle-m1m2/README.md) | Rear buttons (paddles M1/M2), plus a guard that keeps the InputPlumber sysext working after updates. | stable |
 | [`fingerprint-ft9769/`](fingerprint-ft9769/README.md) | Power-button fingerprint reader (FocalTech FT9769): setup script, diagnostics and a guard. | stable |
+| [`decky-ally-rgb/`](decky-ally-rgb/README.md) | **RGB lighting.** Decky Loader plugin ([`Dragonk/decky-ally-rgb`](https://github.com/Dragonk/decky-ally-rgb)) for RC73XA hardware RGB (`0B05:1B4C`) via HID + `sysfs`, with sleep resilience and PL/EN UI. | stable |
 | [`legacy-easyeffects/`](legacy-easyeffects/README.md) | **Legacy audio.** The old EasyEffects-based plugin. Kept for history, not recommended. | legacy |
 
 Modules are independent: install only the ones you need. The one rule is to never run two
@@ -127,6 +128,12 @@ InputPlumber sysext after SteamOS updates; install its unit and timer as describ
 
 See [`fingerprint-ft9769/README.md`](fingerprint-ft9769/README.md). Run
 `fingerprint-ft9769-setup.sh` once, then enable the guard unit/timer it installs.
+
+## RGB lighting — `decky-ally-rgb`
+
+See [`decky-ally-rgb/README.md`](decky-ally-rgb/README.md). Installs the latest
+[`Dragonk/decky-ally-rgb`](https://github.com/Dragonk/decky-ally-rgb) Decky Loader plugin
+release into `~/homebrew/plugins/` (`bash decky-ally-rgb/install.sh`).
 
 ## Legacy audio
 
