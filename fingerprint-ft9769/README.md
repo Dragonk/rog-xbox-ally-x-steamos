@@ -10,7 +10,7 @@ Real-device tested: RC73XA, SteamOS 3.9.5, BIOS RC73XA.319, kernel 7.2.7-valve2.
 - The upstream libfprint driver `focaltech_moc` supports `2808:a78a` from libfprint 1.94.100 — and the libfprint in the SteamOS repository already recognizes this ID, so a plain `fprintd` install from the SteamOS repos is all that is needed.
 - `sudo` and `polkit` authentication get an `auth sufficient pam_fprintd.so` entry: the fingerprint is offered first, the password always remains as fallback.
 - The KDE lock screen offers the finger through the stock `kde-fingerprint` PAM service.
-- A Decky plugin ([FlightDan/FingerprintUnlock-SteamOS](https://github.com/FlightDan/FingerprintUnlock-SteamOS)) adds an unlock toggle in Gaming Mode.
+- A Decky plugin ([`decky-plugin/`](decky-plugin/README.md), forked from [FlightDan/FingerprintUnlock-SteamOS](https://github.com/FlightDan/FingerprintUnlock-SteamOS)) adds Gaming Mode fingerprint unlock, multi-distro diagnostics (SteamOS / CachyOS / Bazzite), and English + Polish UI.
 
 ## Scripts
 
