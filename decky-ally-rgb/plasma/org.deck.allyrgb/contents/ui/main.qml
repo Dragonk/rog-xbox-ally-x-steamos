@@ -150,16 +150,144 @@ PlasmoidItem {
             onTriggered: root.toggleEnabled(!root.enabled)
         },
         PlasmaCore.Action {
-            text: root.t("Cykl kolorów", "Color cycle")
+            text: root.t("Tryb", "Mode")
+            enabled: false
+        },
+        PlasmaCore.Action {
+            text: root.modeName("solid")
+            checkable: true
+            checked: root.mode === "solid"
+            onTriggered: root.setMode("solid")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("breathing")
+            checkable: true
+            checked: root.mode === "breathing"
+            onTriggered: root.setMode("breathing")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("color_cycle")
             checkable: true
             checked: root.mode === "color_cycle"
             onTriggered: root.setMode("color_cycle")
         },
         PlasmaCore.Action {
-            text: root.t("Tęcza", "Rainbow")
+            text: root.modeName("rainbow")
             checkable: true
             checked: root.mode === "rainbow"
             onTriggered: root.setMode("rainbow")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("strobing")
+            checkable: true
+            checked: root.mode === "strobing"
+            onTriggered: root.setMode("strobing")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("zones")
+            checkable: true
+            checked: root.mode === "zones"
+            onTriggered: root.setMode("zones")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("battery")
+            checkable: true
+            checked: root.mode === "battery"
+            onTriggered: root.setMode("battery")
+        },
+        PlasmaCore.Action {
+            text: root.modeName("disabled")
+            checkable: true
+            checked: root.mode === "disabled"
+            onTriggered: root.setMode("disabled")
+        },
+        PlasmaCore.Action {
+            text: root.t("Jasność", "Brightness")
+            enabled: false
+        },
+        PlasmaCore.Action {
+            text: "25%"
+            checkable: true
+            checked: root.brightness === 25
+            onTriggered: root.run("set brightness 25")
+        },
+        PlasmaCore.Action {
+            text: "50%"
+            checkable: true
+            checked: root.brightness === 50
+            onTriggered: root.run("set brightness 50")
+        },
+        PlasmaCore.Action {
+            text: "75%"
+            checkable: true
+            checked: root.brightness === 75
+            onTriggered: root.run("set brightness 75")
+        },
+        PlasmaCore.Action {
+            text: "100%"
+            checkable: true
+            checked: root.brightness === 100
+            onTriggered: root.run("set brightness 100")
+        },
+        PlasmaCore.Action {
+            text: root.t("Prędkość", "Speed")
+            enabled: false
+        },
+        PlasmaCore.Action {
+            text: root.speedName("low")
+            checkable: true
+            checked: root.speed === "low"
+            onTriggered: root.run("set speed low")
+        },
+        PlasmaCore.Action {
+            text: root.speedName("medium")
+            checkable: true
+            checked: root.speed === "medium"
+            onTriggered: root.run("set speed medium")
+        },
+        PlasmaCore.Action {
+            text: root.speedName("high")
+            checkable: true
+            checked: root.speed === "high"
+            onTriggered: root.run("set speed high")
+        },
+        PlasmaCore.Action {
+            text: root.t("Kierunek", "Direction")
+            enabled: false
+        },
+        PlasmaCore.Action {
+            text: root.directionName("left")
+            checkable: true
+            checked: root.direction === "left"
+            onTriggered: root.run("set direction left")
+        },
+        PlasmaCore.Action {
+            text: root.directionName("right")
+            checkable: true
+            checked: root.direction === "right"
+            onTriggered: root.run("set direction right")
+        },
+        PlasmaCore.Action {
+            text: root.t("Sen i zasilanie", "Sleep & power")
+            enabled: false
+        },
+        PlasmaCore.Action {
+            text: root.t("Animacja podczas snu", "Sleep animation")
+            checkable: true
+            checked: root.sleepAnimation
+            onTriggered: root.run("set sleep_animation " + checked)
+        },
+        PlasmaCore.Action {
+            text: root.t("Animacja boot/shutdown", "Boot / shutdown animation")
+            checkable: true
+            checked: root.bootAnimation
+            onTriggered: root.run("set boot_animation " + checked)
+        },
+        PlasmaCore.Action {
+            text: root.t("Animacja podczas ładowania", "Charging animation while asleep")
+            checkable: true
+            checked: root.chargingAnimation
+            onTriggered: root.run("set charging_animation " + checked)
         },
         PlasmaCore.Action {
             text: root.t("Reinicjalizuj", "Reinitialize")
