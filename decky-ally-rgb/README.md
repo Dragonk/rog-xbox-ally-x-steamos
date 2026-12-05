@@ -42,6 +42,18 @@ The installer finds the newest `rgb-v*` release `.zip` in [this repository's rel
 | **Bazzite** | Supported | `install.sh` applies `chcon` SELinux context automatically if SELinux is active. |
 | **CachyOS** | Supported (with HHD note) | If **Handheld Daemon (HHD)** is active, disable RGB management (set RGB to disabled/unmanaged) in HHD so it does not overwrite the plugin's LED settings. |
 
+## Troubleshooting
+
+- **Lights randomly turn off or flash blue:** only one process may own the LED class. Disable RGB/LED management in **HHD**, **InputPlumber**, or any other daemon that writes `/sys/class/leds/ally:rgb:joystick_rings`. The plugin sends the hardware effect once and lets the MCU run it; a second writer will override it.
+- Inspect the current kernel state:
+
+```bash
+cat /sys/class/leds/ally:rgb:joystick_rings/{brightness,multi_intensity,sleep_animation}
+journalctl -u plugin_loader -b --no-pager | grep -i 'ally\|rgb'
+```
+
+- The Ally MCU stores LED power-state bits and effect settings in its own flash. That is why settings configured under Windows survive an OS reinstall; it is not the BIOS ROM.
+
 ## Credits
 
 - Plugin source: [`decky-plugin/`](decky-plugin/) in this repository.
