@@ -230,7 +230,7 @@ PlasmoidItem {
             icon.name: "configure"
             onTriggered: {
                 console.log("AllyRGB control panel action");
-                root.expanded = true;
+                controlPopup.open();
             }
         },
         PlasmaCore.Action {
@@ -240,19 +240,18 @@ PlasmoidItem {
         }
     ]
 
-    compactRepresentation: Item {
+    compactRepresentation: MouseArea {
+        id: compact
         Layout.minimumWidth: Kirigami.Units.iconSizes.smallMedium
         Layout.minimumHeight: Kirigami.Units.iconSizes.smallMedium
-
-        HoverHandler {
-            id: hover
-        }
+        hoverEnabled: true
+        onClicked: controlPopup.open()
 
         Kirigami.Icon {
             anchors.fill: parent
             source: "preferences-desktop-display"
             opacity: root.lightingEnabled ? 1.0 : 0.4
-            active: hover.hovered
+            active: compact.containsMouse
         }
         Rectangle {
             width: Math.max(6, Math.round(parent.width * 0.28))
@@ -267,345 +266,39 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: ColumnLayout {
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-        spacing: Kirigami.Units.smallSpacing
+    fullRepresentation: ControlPanel {
+        applet: root
+    }
 
-        Component.onCompleted: console.log("AllyRGB fullRepresentation loaded")
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Label {
-                text: "Ally RGB"
-                font.bold: true
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            QQC2.Label {
-                text: root.statusText
-                opacity: 0.65
-            }
+    QQC2.Popup {
+        id: controlPopup
+        width: Kirigami.Units.gridUnit * 20
+        height: Kirigami.Units.gridUnit * 32
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: {
+            if (!parent)
+                return 0;
+            if (Plasmoid.location === PlasmaCore.Types.TopEdge)
+                return parent.height + Kirigami.Units.smallSpacing;
+            return -height - Kirigami.Units.smallSpacing;
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Switch {
-                checked: root.lightingEnabled
-                onClicked: root.toggleEnabled(checked)
-            }
-            QQC2.Label {
-                text: root.t("Podświetlenie włączone", "Lighting enabled")
-                Layout.fillWidth: true
-            }
+        modal: false
+        focus: true
+        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
+        background: Rectangle {
+            color: Kirigami.Theme.backgroundColor
+            border.width: 1
+            border.color: Kirigami.Theme.textColor
+            radius: Kirigami.Units.smallSpacing
         }
-
-        QQC2.Label {
-            text: root.t("Tryb", "Mode")
-            font.bold: true
-        }
-        GridLayout {
-            columns: 2
-            Layout.fillWidth: true
-            Repeater {
-                model: root.modeIds
-                QQC2.Button {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    text: root.modeName(modelData)
-                    checkable: true
-                    checked: root.mode === modelData
-                    onClicked: root.setMode(modelData)
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Label {
-                text: root.t("Jasność", "Brightness")
-            }
-            QQC2.Slider {
-                Layout.fillWidth: true
-                from: 0
-                to: 100
-                stepSize: 1
-                value: root.brightness
-                onMoved: root.brightness = Math.round(value)
-                onPressedChanged: {
-                    if (!pressed)
-                        root.run("set brightness " + root.brightness);
-                }
-            }
-            QQC2.Label {
-                text: root.brightness + "%"
-            }
-        }
-
-        QQC2.Label {
-            text: root.t("Prędkość", "Speed")
-            font.bold: true
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Repeater {
-                model: ["low", "medium", "high"]
-                QQC2.Button {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    text: root.speedName(modelData)
-                    checkable: true
-                    checked: root.speed === modelData
-                    onClicked: root.run("set speed " + modelData)
-                }
-            }
-        }
-
-        QQC2.Label {
-            text: root.t("Kierunek", "Direction")
-            font.bold: true
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Repeater {
-                model: ["left", "right"]
-                QQC2.Button {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    text: root.directionName(modelData)
-                    checkable: true
-                    checked: root.direction === modelData
-                    onClicked: root.run("set direction " + modelData)
-                }
-            }
-        }
-
-        QQC2.Label {
-            text: root.t("Kolor", "Colour")
-            font.bold: true
-        }
-        QQC2.TabBar {
-            id: colorTabs
-            Layout.fillWidth: true
-            QQC2.TabButton {
-                text: root.t("Kolor 1", "Colour 1")
-            }
-            QQC2.TabButton {
-                text: root.t("Kolor 2", "Colour 2")
-            }
-        }
-        StackLayout {
-            Layout.fillWidth: true
-            currentIndex: colorTabs.currentIndex
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                RowLayout {
-                    Layout.fillWidth: true
-                    Rectangle {
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.4
-                        radius: Kirigami.Units.smallSpacing
-                        color: root.colorHex(root.colorR, root.colorG, root.colorB)
-                        border.width: 1
-                        border.color: Kirigami.Theme.textColor
-                    }
-                    QQC2.Label {
-                        text: root.colorHex(root.colorR, root.colorG, root.colorB)
-                        Layout.fillWidth: true
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "R"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.colorR
-                        onMoved: root.colorR = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color", root.colorR, root.colorG, root.colorB);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.colorR
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "G"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.colorG
-                        onMoved: root.colorG = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color", root.colorR, root.colorG, root.colorB);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.colorG
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "B"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.colorB
-                        onMoved: root.colorB = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color", root.colorR, root.colorG, root.colorB);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.colorB
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                RowLayout {
-                    Layout.fillWidth: true
-                    Rectangle {
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.4
-                        radius: Kirigami.Units.smallSpacing
-                        color: root.colorHex(root.color2R, root.color2G, root.color2B)
-                        border.width: 1
-                        border.color: Kirigami.Theme.textColor
-                    }
-                    QQC2.Label {
-                        text: root.colorHex(root.color2R, root.color2G, root.color2B)
-                        Layout.fillWidth: true
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "R"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.color2R
-                        onMoved: root.color2R = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color2", root.color2R, root.color2G, root.color2B);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.color2R
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "G"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.color2G
-                        onMoved: root.color2G = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color2", root.color2R, root.color2G, root.color2B);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.color2G
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    QQC2.Label {
-                        text: "B"
-                        Layout.preferredWidth: Kirigami.Units.gridUnit
-                    }
-                    QQC2.Slider {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 255
-                        stepSize: 1
-                        value: root.color2B
-                        onMoved: root.color2B = Math.round(value)
-                        onPressedChanged: {
-                            if (!pressed)
-                                root.setColor("color2", root.color2R, root.color2G, root.color2B);
-                        }
-                    }
-                    QQC2.Label {
-                        text: root.color2B
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 2
-                    }
-                }
-            }
-        }
-
-        QQC2.Label {
-            text: root.t("Sen i zasilanie", "Sleep & power")
-            font.bold: true
-        }
-        QQC2.Switch {
-            text: root.t("Animacja podczas snu", "Sleep animation")
-            checked: root.sleepAnimation
-            onClicked: root.run("set sleep_animation " + checked)
-        }
-        QQC2.Switch {
-            text: root.t("Animacja boot/shutdown", "Boot / shutdown animation")
-            checked: root.bootAnimation
-            onClicked: root.run("set boot_animation " + checked)
-        }
-        QQC2.Switch {
-            text: root.t("Animacja podczas ładowania", "Charging animation while asleep")
-            checked: root.chargingAnimation
-            onClicked: root.run("set charging_animation " + checked)
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Button {
-                Layout.fillWidth: true
-                text: root.t("Reinicjalizuj", "Reinitialize")
-                onClicked: root.run("reinit")
-            }
-            QQC2.Button {
-                Layout.fillWidth: true
-                text: root.t("Odśwież", "Refresh")
-                onClicked: root.refresh()
+        contentItem: QQC2.ScrollView {
+            id: controlScroll
+            contentWidth: availableWidth
+            contentHeight: panelItem.implicitHeight
+            ControlPanel {
+                id: panelItem
+                applet: root
+                width: controlScroll.availableWidth
             }
         }
     }
