@@ -119,6 +119,15 @@ for (var i = 0; i < panelsList.length; i++) {
         if (!systrayId) continue;
         var systray = desktopById(systrayId);
         if (!systray) continue;
+        var existing = systray.widgets(widgetName);
+        if (existing.length === 0) {
+            try {
+                systray.addWidget(widgetName);
+                addedToTray = true;
+            } catch (e) {
+                print("addWidget-failed: " + e);
+            }
+        }
         systray.currentConfigGroup = ["General"];
         var extra = systray.readConfig("extraItems") || "";
         var items = extra.length ? extra.split(",") : [];
