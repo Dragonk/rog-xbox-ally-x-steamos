@@ -115,7 +115,25 @@ for (var i = 0; i < panelsList.length; i++) {
     for (var j = 0; j < widgets.length; j++) {
         var w = widgets[j];
         if (!w || w.type !== "org.kde.plasma.systemtray") continue;
-        var systrayId = parseInt(w.readConfig("SystrayContainmentId"), 10);
+        var systrayId = w.readConfig("SystrayContainmentId");
+        if (!systrayId || isNaN(parseInt(systrayId, 10))) {
+            var groups = [["Configuration"], ["General"], []];
+            for (var gi = 0; gi < groups.length; gi++) {
+                w.currentConfigGroup = groups[gi];
+                var candidate = w.readConfig("SystrayContainmentId");
+                if (candidate && !isNaN(parseInt(candidate, 10))) {
+                    systrayId = candidate;
+                    break;
+                }
+            }
+        }
+        if (!systrayId || isNaN(parseInt(systrayId, 10))) {
+            var globalCandidate = w.readGlobalConfig("SystrayContainmentId");
+            if (globalCandidate && !isNaN(parseInt(globalCandidate, 10))) {
+                systrayId = globalCandidate;
+            }
+        }
+        systrayId = parseInt(systrayId, 10);
         if (!systrayId) continue;
         var systray = desktopById(systrayId);
         if (!systray) continue;
