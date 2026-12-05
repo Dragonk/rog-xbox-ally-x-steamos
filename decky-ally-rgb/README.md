@@ -41,7 +41,7 @@ The installer finds the newest `rgb-v*` release `.zip` in [this repository's rel
 curl -fsSL https://github.com/Dragonk/rog-xbox-ally-x-steamos/raw/main/decky-ally-rgb/install-kde.sh | bash
 ```
 
-Then add it from: right-click panel → **Add Widgets** → **Ally RGB**. The installer also tries to add it to the first panel automatically (`qdbus6`/`qdbus`), like the audio applet.
+Then it appears in the **notification area / system tray**, next to **Ally DSP** — the installer registers it in the system tray and removes the accidental panel widget from 0.1.11. If it is not visible, open the tray settings and enable **Ally RGB** under *Application Status*.
 
 The applet installs:
 

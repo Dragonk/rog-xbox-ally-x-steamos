@@ -51,14 +51,9 @@ install -d "${HOME_DIR}/.local/share/plasma/plasmoids"
 rm -rf "${HOME_DIR}/.local/share/plasma/plasmoids/org.deck.allyrgb"
 cp -a "${SRC}/plasma/org.deck.allyrgb" "${HOME_DIR}/.local/share/plasma/plasmoids/"
 
-echo "3/4 Restarting Plasma shell"
-if [[ "${HOME_DIR}" == "${HOME}" ]] && command -v systemctl >/dev/null 2>&1; then
-    systemctl --user restart plasma-plasmashell.service || true
-elif [[ -n "${SUDO_USER:-}" ]] && command -v sudo >/dev/null 2>&1; then
-    sudo -u "${SUDO_USER}" systemctl --user restart plasma-plasmashell.service || true
-fi
+echo "3/4 Adding Ally RGB to the system tray"
 
-add_to_panel() {
+add_to_system_tray() {
     local qdbus=""
     for candidate in qdbus6 qdbus; do
         if command -v "${candidate}" >/dev/null 2>&1; then
@@ -69,19 +64,62 @@ add_to_panel() {
     if [[ -z "${qdbus}" || "${HOME_DIR}" != "${HOME}" ]]; then
         return 1
     fi
-    local script='
-        var panel = panels()[0];
-        if (!panel) { print("no-panel"); }
-        else {
-            var ws = panel.widgets();
-            var found = false;
-            for (var i = 0; i < ws.length; i++) {
-                if (ws[i].type === "org.deck.allyrgb") { found = true; break; }
-            }
-            if (found) { print("already-present"); }
-            else { panel.addWidget("org.deck.allyrgb"); print("added"); }
+    local script
+    script=$(cat <<'JS'
+var widgetName = "org.deck.allyrgb";
+var panelsList = panelIds;
+var removedFromPanel = false;
+var addedToTray = false;
+
+for (var i = 0; i < panelsList.length; i++) {
+    var panel = panelById(panelsList[i]);
+    if (!panel) continue;
+    var widgets = panel.widgets();
+    for (var j = widgets.length - 1; j >= 0; j--) {
+        var w = widgets[j];
+        if (w && w.type === widgetName) {
+            w.remove();
+            removedFromPanel = true;
         }
-    '
+    }
+}
+
+for (var i = 0; i < panelsList.length; i++) {
+    var panel = panelById(panelsList[i]);
+    if (!panel) continue;
+    var widgets = panel.widgets();
+    for (var j = 0; j < widgets.length; j++) {
+        var w = widgets[j];
+        if (!w || w.type !== "org.kde.plasma.systemtray") continue;
+        var systrayId = parseInt(w.readConfig("SystrayContainmentId"), 10);
+        if (!systrayId) continue;
+        var systray = desktopById(systrayId);
+        if (!systray) continue;
+        systray.currentConfigGroup = ["General"];
+        var extra = systray.readConfig("extraItems") || "";
+        var items = extra.length ? extra.split(",") : [];
+        if (items.indexOf(widgetName) === -1) {
+            items.push(widgetName);
+            systray.writeConfig("extraItems", items.join(","));
+            addedToTray = true;
+        }
+        var hidden = systray.readConfig("hiddenItems") || "";
+        var hiddenItems = hidden.length ? hidden.split(",") : [];
+        var hiddenIndex = hiddenItems.indexOf(widgetName);
+        if (hiddenIndex !== -1) {
+            hiddenItems.splice(hiddenIndex, 1);
+            systray.writeConfig("hiddenItems", hiddenItems.join(","));
+        }
+        systray.reloadConfig();
+        break;
+    }
+}
+
+if (addedToTray) print("added-to-tray");
+else if (removedFromPanel) print("moved-to-tray");
+else print("already-in-tray");
+JS
+)
     for _ in $(seq 1 20); do
         if timeout 3 "${qdbus}" org.kde.plasmashell /PlasmaShell \
             org.kde.PlasmaShell.evaluateScript "${script}" >/dev/null 2>&1; then
@@ -92,13 +130,25 @@ add_to_panel() {
     return 1
 }
 
-echo "4/4 Adding Ally RGB to the panel"
-if add_to_panel; then
-    echo "  Widget added to the first panel."
+if add_to_system_tray; then
+    echo "  Applet registered in the notification area."
 else
-    echo "  Could not add automatically. Use: right-click panel -> Add Widgets -> Ally RGB."
+    echo "  Could not update the system tray automatically."
+fi
+
+echo "4/4 Restarting Plasma shell"
+if [[ "${HOME_DIR}" == "${HOME}" ]] && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user restart plasma-plasmashell.service || true
+elif [[ -n "${SUDO_USER:-}" ]] && command -v sudo >/dev/null 2>&1; then
+    sudo -u "${SUDO_USER}" systemctl --user restart plasma-plasmashell.service || true
+fi
+
+if [[ "${HOME_DIR}" != "${HOME}" ]]; then
+    echo "  Run this installer as the desktop user, not via sudo, to place the applet automatically."
 fi
 
 echo
-echo "Done. CLI: ally-rgb json | ally-rgb set mode color_cycle | ally-rgb set brightness 30"
+echo "Done. Ally RGB should be in the notification area next to Ally DSP."
+echo "If it is not, open the tray settings and enable Ally RGB under Application Status."
+echo "CLI: ally-rgb json | ally-rgb set mode color_cycle | ally-rgb set brightness 30"
 echo "Troubleshooting: ally-rgb diagnose"
