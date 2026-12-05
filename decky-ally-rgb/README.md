@@ -44,7 +44,7 @@ The installer finds the newest `rgb-v*` release `.zip` in [this repository's rel
 
 ## Troubleshooting
 
-- **Lights randomly turn off or flash blue:** only one process may own the LED class. Disable RGB/LED management in **HHD**, **InputPlumber**, or any other daemon that writes `/sys/class/leds/ally:rgb:joystick_rings`. The plugin sends the hardware effect once and lets the MCU run it; a second writer will override it.
+- **Lights randomly turn off or flash blue:** the plugin does not write the LED class while HID is available. If you upgraded from 0.1.5 or older, reboot once — the kernel driver may still hold a stale static colour (`multi_intensity=255 255 255 255`, brightness 76). Also disable RGB/LED management in **HHD**, **InputPlumber**, or any other daemon that writes `/sys/class/leds/ally:rgb:joystick_rings`; only one owner is allowed.
 - Inspect the current kernel state:
 
 ```bash
