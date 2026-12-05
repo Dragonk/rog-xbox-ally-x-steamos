@@ -288,7 +288,7 @@ PlasmoidItem {
         }
 
         QQC2.Label {
-            text: root.t("Kolor 1", "Colour 1") + " · " + root.colorHex(root.colorR, root.colorG, root.colorB)
+            text: root.t("Kolor 1", "Colour 1") + " (R/G/B) · " + root.colorHex(root.colorR, root.colorG, root.colorB)
             font.bold: true
         }
         QQC2.Slider {
@@ -314,7 +314,7 @@ PlasmoidItem {
         }
 
         QQC2.Label {
-            text: root.t("Kolor 2 (oddychanie)", "Colour 2 (breathing)") + " · "
+            text: root.t("Kolor 2 (oddychanie)", "Colour 2 (breathing)") + " (R/G/B) · "
                 + root.colorHex(root.color2R, root.color2G, root.color2B)
             font.bold: true
         }
