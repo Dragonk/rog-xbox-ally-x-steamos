@@ -6,6 +6,6 @@
   "publish": {
     "tags": ["audio", "easyeffects", "rog-ally", "steam-os"],
     "description": "Speaker tuning and persistent EasyEffects profiles for ASUS ROG Xbox Ally X (RC73XA).",
-    "image": "https://raw.githubusercontent.com/Dragonk/ROGAllyAudio/main/assets/thumbnail.png"
+    "image": "https://raw.githubusercontent.com/Dragonk/rog-xbox-ally-x-steamos/main/legacy-easyeffects/assets/thumbnail.png"
   }
 }

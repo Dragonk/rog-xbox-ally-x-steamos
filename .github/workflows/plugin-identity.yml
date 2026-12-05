@@ -1,0 +1,31 @@
+name: Plugin manifest identity
+
+on:
+  push:
+    paths:
+      - "**/package.json"
+      - "**/plugin.json"
+      - "scripts/check_plugin_identity.py"
+      - ".github/workflows/plugin-identity.yml"
+  pull_request:
+    paths:
+      - "**/package.json"
+      - "**/plugin.json"
+      - "scripts/check_plugin_identity.py"
+      - ".github/workflows/plugin-identity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Canonical repository in every plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check plugin package.json files
+        run: python3 scripts/check_plugin_identity.py

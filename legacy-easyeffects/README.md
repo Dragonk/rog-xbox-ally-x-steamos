@@ -27,7 +27,7 @@
 ## Installing the legacy variant (not recommended)
 
 1. Install EasyEffects as a Flatpak: `flatpak install flathub com.github.wwmm.easyeffects`
-2. Run `install-ROG-Ally-Audio-0.1.11-auto-kde-tray.sh` from this directory.
+2. Run `install-ROG-Ally-Audio-0.1.12-auto-kde-tray.sh` from this directory.
 3. Keep `dsp-lite` disabled while using it — two DSPs in one path invalidates any listening
    test and will sound wrong.
 

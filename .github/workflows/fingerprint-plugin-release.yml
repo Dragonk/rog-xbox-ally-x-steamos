@@ -83,6 +83,9 @@ jobs:
           test -f "$asset"
           echo "path=$asset" >> "$GITHUB_OUTPUT"
 
+      - name: Verify DeckyHub plugin identity
+        run: python3 "$GITHUB_WORKSPACE/scripts/check_plugin_identity.py" "${{ steps.asset.outputs.path }}"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

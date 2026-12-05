@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.12
+
+- Metadata-only release: the plugin now declares its canonical monorepo
+  (`Dragonk/rog-xbox-ally-x-steamos`, directory `legacy-easyeffects`) in
+  `package.json`, so DeckyHub can verify an installed copy and offer updates.
+- Point the plugin thumbnail at the monorepo and restore the asset that was
+  missing after the tree split.
+- No runtime or audio behaviour changes.
+
 ## 0.1.11
 
 - Make KDE Desktop Mode fully automatic: no manual EasyEffects launch is required after switching from Gaming Mode.

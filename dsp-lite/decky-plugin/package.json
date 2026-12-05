@@ -4,6 +4,15 @@
   "type": "module",
   "private": true,
   "description": "Decky panel for the Ally Audio DSP chain (built with the official Decky toolchain)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dragonk/rog-xbox-ally-x-steamos.git",
+    "directory": "dsp-lite/decky-plugin"
+  },
+  "bugs": {
+    "url": "https://github.com/Dragonk/rog-xbox-ally-x-steamos/issues"
+  },
+  "homepage": "https://github.com/Dragonk/rog-xbox-ally-x-steamos/tree/main/dsp-lite/decky-plugin#readme",
   "scripts": {
     "build": "rollup -c",
     "test": "node test/panel.test.mjs"
