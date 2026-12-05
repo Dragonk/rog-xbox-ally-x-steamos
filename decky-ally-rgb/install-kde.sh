@@ -47,14 +47,21 @@ fi
 
 echo "1/5 Installing udev rule for ASUS hidraw access"
 RULE_FILE="/etc/udev/rules.d/99-rog-ally-rgb.rules"
-RULE_LINE='SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1b4c", TAG+="uaccess"'
+RULE_LINE='SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1b4c", TAG+="uaccess", MODE="0666"'
 if [[ -n "${SUDO}" ]] && ! command -v sudo >/dev/null 2>&1; then
     echo "  Warning: sudo not found; the KDE applet will not be able to write to /dev/hidraw*." >&2
 else
     printf '%s\n' "${RULE_LINE}" | ${SUDO} tee "${RULE_FILE}" >/dev/null
     ${SUDO} udevadm control --reload-rules || true
-    ${SUDO} udevadm trigger --subsystem-match=hidraw || true
-    echo "  Installed ${RULE_FILE}"
+    ${SUDO} udevadm trigger --subsystem-match=hidraw --action=change || true
+    # Apply immediately to already-created nodes; the udev rule covers reboots.
+    for dev in /dev/hidraw*; do
+        [[ -e "${dev}" ]] || continue
+        if grep -q 'HID_ID=0003:00000B05:00001B4C' "/sys/class/hidraw/$(basename "${dev}")/device/uevent" 2>/dev/null; then
+            ${SUDO} chmod 666 "${dev}" || true
+        fi
+    done
+    echo "  Installed ${RULE_FILE} (ASUS hidraw -> 0666)"
 fi
 
 echo "2/5 Installing Python backend to ${HOME_DIR}/.local/share/ally-rgb"
