@@ -240,20 +240,19 @@ PlasmoidItem {
         }
     ]
 
-    compactRepresentation: MouseArea {
-        id: compact
+    compactRepresentation: Item {
         Layout.minimumWidth: Kirigami.Units.iconSizes.smallMedium
         Layout.minimumHeight: Kirigami.Units.iconSizes.smallMedium
-        onClicked: {
-            console.log("AllyRGB compact clicked");
-            root.expanded = !root.expanded;
+
+        HoverHandler {
+            id: hover
         }
 
         Kirigami.Icon {
             anchors.fill: parent
             source: "preferences-desktop-display"
             opacity: root.lightingEnabled ? 1.0 : 0.4
-            active: compact.containsMouse
+            active: hover.hovered
         }
         Rectangle {
             width: Math.max(6, Math.round(parent.width * 0.28))
