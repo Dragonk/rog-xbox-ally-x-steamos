@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Dialogs as Dialogs
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -126,7 +127,31 @@ PlasmoidItem {
     function setColor(which, r, g, b) {
         root.run("set " + which + " " + colorHex(r, g, b))
     }
+    function openColor(which) {
+        colorDialog.target = which
+        colorDialog.selectedColor = which === "color2"
+            ? colorHex(root.color2R, root.color2G, root.color2B)
+            : colorHex(root.colorR, root.colorG, root.colorB)
+        colorDialog.open()
+    }
     function toggleEnabled(on) { root.run("set enabled " + (on ? "true" : "false")) }
+
+    Dialogs.ColorDialog {
+        id: colorDialog
+        property string target: "color"
+        title: target === "color2"
+            ? root.t("Kolor 2", "Colour 2")
+            : root.t("Kolor 1", "Colour 1")
+        onAccepted: {
+            var c = selectedColor
+            root.setColor(
+                target,
+                Math.round(c.r * 255),
+                Math.round(c.g * 255),
+                Math.round(c.b * 255)
+            )
+        }
+    }
 
     Timer {
         interval: 5000
@@ -160,12 +185,6 @@ PlasmoidItem {
             onTriggered: root.setMode("solid")
         },
         PlasmaCore.Action {
-            text: root.modeName("breathing")
-            checkable: true
-            checked: root.mode === "breathing"
-            onTriggered: root.setMode("breathing")
-        },
-        PlasmaCore.Action {
             text: root.modeName("color_cycle")
             checkable: true
             checked: root.mode === "color_cycle"
@@ -178,116 +197,15 @@ PlasmoidItem {
             onTriggered: root.setMode("rainbow")
         },
         PlasmaCore.Action {
-            text: root.modeName("strobing")
-            checkable: true
-            checked: root.mode === "strobing"
-            onTriggered: root.setMode("strobing")
-        },
-        PlasmaCore.Action {
-            text: root.modeName("zones")
-            checkable: true
-            checked: root.mode === "zones"
-            onTriggered: root.setMode("zones")
-        },
-        PlasmaCore.Action {
-            text: root.modeName("battery")
-            checkable: true
-            checked: root.mode === "battery"
-            onTriggered: root.setMode("battery")
-        },
-        PlasmaCore.Action {
             text: root.modeName("disabled")
             checkable: true
             checked: root.mode === "disabled"
             onTriggered: root.setMode("disabled")
         },
         PlasmaCore.Action {
-            text: root.t("Jasność", "Brightness")
-            enabled: false
-        },
-        PlasmaCore.Action {
-            text: "25%"
-            checkable: true
-            checked: root.brightness === 25
-            onTriggered: root.run("set brightness 25")
-        },
-        PlasmaCore.Action {
-            text: "50%"
-            checkable: true
-            checked: root.brightness === 50
-            onTriggered: root.run("set brightness 50")
-        },
-        PlasmaCore.Action {
-            text: "75%"
-            checkable: true
-            checked: root.brightness === 75
-            onTriggered: root.run("set brightness 75")
-        },
-        PlasmaCore.Action {
-            text: "100%"
-            checkable: true
-            checked: root.brightness === 100
-            onTriggered: root.run("set brightness 100")
-        },
-        PlasmaCore.Action {
-            text: root.t("Prędkość", "Speed")
-            enabled: false
-        },
-        PlasmaCore.Action {
-            text: root.speedName("low")
-            checkable: true
-            checked: root.speed === "low"
-            onTriggered: root.run("set speed low")
-        },
-        PlasmaCore.Action {
-            text: root.speedName("medium")
-            checkable: true
-            checked: root.speed === "medium"
-            onTriggered: root.run("set speed medium")
-        },
-        PlasmaCore.Action {
-            text: root.speedName("high")
-            checkable: true
-            checked: root.speed === "high"
-            onTriggered: root.run("set speed high")
-        },
-        PlasmaCore.Action {
-            text: root.t("Kierunek", "Direction")
-            enabled: false
-        },
-        PlasmaCore.Action {
-            text: root.directionName("left")
-            checkable: true
-            checked: root.direction === "left"
-            onTriggered: root.run("set direction left")
-        },
-        PlasmaCore.Action {
-            text: root.directionName("right")
-            checkable: true
-            checked: root.direction === "right"
-            onTriggered: root.run("set direction right")
-        },
-        PlasmaCore.Action {
-            text: root.t("Sen i zasilanie", "Sleep & power")
-            enabled: false
-        },
-        PlasmaCore.Action {
-            text: root.t("Animacja podczas snu", "Sleep animation")
-            checkable: true
-            checked: root.sleepAnimation
-            onTriggered: root.run("set sleep_animation " + checked)
-        },
-        PlasmaCore.Action {
-            text: root.t("Animacja boot/shutdown", "Boot / shutdown animation")
-            checkable: true
-            checked: root.bootAnimation
-            onTriggered: root.run("set boot_animation " + checked)
-        },
-        PlasmaCore.Action {
-            text: root.t("Animacja podczas ładowania", "Charging animation while asleep")
-            checkable: true
-            checked: root.chargingAnimation
-            onTriggered: root.run("set charging_animation " + checked)
+            text: root.t("Panel sterowania", "Control panel")
+            icon.name: "configure"
+            onTriggered: root.expanded = true
         },
         PlasmaCore.Action {
             text: root.t("Reinicjalizuj", "Reinitialize")
@@ -321,181 +239,177 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: ColumnLayout {
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-        spacing: Kirigami.Units.smallSpacing
+    fullRepresentation: QQC2.ScrollView {
+        id: scroll
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 30
+        contentWidth: availableWidth
 
-        RowLayout {
-            Layout.fillWidth: true
+        ColumnLayout {
+            width: scroll.availableWidth
+            spacing: Kirigami.Units.smallSpacing
+
+            RowLayout {
+                Layout.fillWidth: true
+                QQC2.Label {
+                    text: "Ally RGB"
+                    font.bold: true
+                }
+                Item { Layout.fillWidth: true }
+                QQC2.Label {
+                    text: root.statusText
+                    opacity: 0.65
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                QQC2.Switch {
+                    checked: root.enabled
+                    onClicked: root.toggleEnabled(checked)
+                }
+                QQC2.Label {
+                    text: root.t("Podświetlenie włączone", "Lighting enabled")
+                    Layout.fillWidth: true
+                }
+            }
+
+            QQC2.Label { text: root.t("Tryb", "Mode"); font.bold: true }
+            GridLayout {
+                columns: 2
+                Layout.fillWidth: true
+                Repeater {
+                    model: root.modeIds
+                    QQC2.Button {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: root.modeName(modelData)
+                        checkable: true
+                        checked: root.mode === modelData
+                        onClicked: root.setMode(modelData)
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                QQC2.Label { text: root.t("Jasność", "Brightness") }
+                QQC2.Slider {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    value: root.brightness
+                    onMoved: root.brightness = Math.round(value)
+                    onPressedChanged: { if (!pressed) root.run("set brightness " + root.brightness) }
+                }
+                QQC2.Label { text: root.brightness + "%" }
+            }
+
+            QQC2.Label { text: root.t("Prędkość", "Speed"); font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    model: ["low", "medium", "high"]
+                    QQC2.Button {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: root.speedName(modelData)
+                        checkable: true
+                        checked: root.speed === modelData
+                        onClicked: root.run("set speed " + modelData)
+                    }
+                }
+            }
+
+            QQC2.Label { text: root.t("Kierunek", "Direction"); font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    model: ["left", "right"]
+                    QQC2.Button {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: root.directionName(modelData)
+                        checkable: true
+                        checked: root.direction === modelData
+                        onClicked: root.run("set direction " + modelData)
+                    }
+                }
+            }
+
             QQC2.Label {
-                text: "Ally RGB"
+                text: root.t("Kolor 1", "Colour 1") + " · " + root.colorHex(root.colorR, root.colorG, root.colorB)
                 font.bold: true
             }
-            Item { Layout.fillWidth: true }
-            QQC2.Label {
-                text: root.statusText
-                opacity: 0.65
-                font.pixelSize: Math.round(Kirigami.Units.gridUnit * 0.65)
+            RowLayout {
+                Layout.fillWidth: true
+                Rectangle {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2
+                    Layout.preferredHeight: Kirigami.Units.gridUnit * 1.4
+                    radius: Kirigami.Units.smallSpacing
+                    color: root.colorHex(root.colorR, root.colorG, root.colorB)
+                    border.width: 1
+                    border.color: Kirigami.Theme.textColor
+                }
+                QQC2.Button {
+                    Layout.fillWidth: true
+                    text: root.t("Wybierz kolor", "Choose colour")
+                    onClicked: root.openColor("color")
+                }
             }
-        }
 
-        RowLayout {
-            Layout.fillWidth: true
+            QQC2.Label {
+                text: root.t("Kolor 2 (oddychanie)", "Colour 2 (breathing)") + " · "
+                    + root.colorHex(root.color2R, root.color2G, root.color2B)
+                font.bold: true
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Rectangle {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2
+                    Layout.preferredHeight: Kirigami.Units.gridUnit * 1.4
+                    radius: Kirigami.Units.smallSpacing
+                    color: root.colorHex(root.color2R, root.color2G, root.color2B)
+                    border.width: 1
+                    border.color: Kirigami.Theme.textColor
+                }
+                QQC2.Button {
+                    Layout.fillWidth: true
+                    text: root.t("Wybierz kolor", "Choose colour")
+                    onClicked: root.openColor("color2")
+                }
+            }
+
+            QQC2.Label { text: root.t("Sen i zasilanie", "Sleep & power"); font.bold: true }
             QQC2.Switch {
-                checked: root.enabled
-                onClicked: root.toggleEnabled(checked)
+                text: root.t("Animacja podczas snu", "Sleep animation")
+                checked: root.sleepAnimation
+                onClicked: root.run("set sleep_animation " + checked)
             }
-            QQC2.Label {
-                text: root.t("Podświetlenie włączone", "Lighting enabled")
-                Layout.fillWidth: true
+            QQC2.Switch {
+                text: root.t("Animacja boot/shutdown", "Boot / shutdown animation")
+                checked: root.bootAnimation
+                onClicked: root.run("set boot_animation " + checked)
             }
-        }
+            QQC2.Switch {
+                text: root.t("Animacja podczas ładowania", "Charging animation while asleep")
+                checked: root.chargingAnimation
+                onClicked: root.run("set charging_animation " + checked)
+            }
 
-        QQC2.Label { text: root.t("Tryb", "Mode"); font.bold: true }
-        GridLayout {
-            columns: 2
-            Layout.fillWidth: true
-            Repeater {
-                model: root.modeIds
+            RowLayout {
+                Layout.fillWidth: true
                 QQC2.Button {
-                    required property string modelData
                     Layout.fillWidth: true
-                    text: root.modeName(modelData)
-                    checkable: true
-                    checked: root.mode === modelData
-                    onClicked: root.setMode(modelData)
+                    text: root.t("Reinicjalizuj", "Reinitialize")
+                    onClicked: root.run("reinit")
                 }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Label { text: root.t("Jasność", "Brightness") }
-            QQC2.Slider {
-                Layout.fillWidth: true
-                from: 0
-                to: 100
-                stepSize: 1
-                value: root.brightness
-                onMoved: root.brightness = Math.round(value)
-                onPressedChanged: { if (!pressed) root.run("set brightness " + root.brightness) }
-            }
-            QQC2.Label { text: root.brightness + "%" }
-        }
-
-        QQC2.Label { text: root.t("Prędkość", "Speed"); font.bold: true }
-        RowLayout {
-            Layout.fillWidth: true
-            Repeater {
-                model: ["low", "medium", "high"]
                 QQC2.Button {
-                    required property string modelData
                     Layout.fillWidth: true
-                    text: root.speedName(modelData)
-                    checkable: true
-                    checked: root.speed === modelData
-                    onClicked: root.run("set speed " + modelData)
+                    text: root.t("Odśwież", "Refresh")
+                    onClicked: root.refresh()
                 }
-            }
-        }
-
-        QQC2.Label { text: root.t("Kierunek", "Direction"); font.bold: true }
-        RowLayout {
-            Layout.fillWidth: true
-            Repeater {
-                model: ["left", "right"]
-                QQC2.Button {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    text: root.directionName(modelData)
-                    checkable: true
-                    checked: root.direction === modelData
-                    onClicked: root.run("set direction " + modelData)
-                }
-            }
-        }
-
-        QQC2.Label {
-            text: root.t("Kolor 1", "Colour 1") + " (R/G/B) · " + root.colorHex(root.colorR, root.colorG, root.colorB)
-            font.bold: true
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.colorR
-            onMoved: root.colorR = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color", root.colorR, root.colorG, root.colorB) }
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.colorG
-            onMoved: root.colorG = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color", root.colorR, root.colorG, root.colorB) }
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.colorB
-            onMoved: root.colorB = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color", root.colorR, root.colorG, root.colorB) }
-        }
-
-        QQC2.Label {
-            text: root.t("Kolor 2 (oddychanie)", "Colour 2 (breathing)") + " (R/G/B) · "
-                + root.colorHex(root.color2R, root.color2G, root.color2B)
-            font.bold: true
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.color2R
-            onMoved: root.color2R = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color2", root.color2R, root.color2G, root.color2B) }
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.color2G
-            onMoved: root.color2G = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color2", root.color2R, root.color2G, root.color2B) }
-        }
-        QQC2.Slider {
-            Layout.fillWidth: true
-            from: 0; to: 255; stepSize: 1
-            value: root.color2B
-            onMoved: root.color2B = Math.round(value)
-            onPressedChanged: { if (!pressed) root.setColor("color2", root.color2R, root.color2G, root.color2B) }
-        }
-
-        QQC2.Label { text: root.t("Sen i zasilanie", "Sleep & power"); font.bold: true }
-        QQC2.Switch {
-            text: root.t("Animacja podczas snu", "Sleep animation")
-            checked: root.sleepAnimation
-            onClicked: root.run("set sleep_animation " + checked)
-        }
-        QQC2.Switch {
-            text: root.t("Animacja boot/shutdown", "Boot / shutdown animation")
-            checked: root.bootAnimation
-            onClicked: root.run("set boot_animation " + checked)
-        }
-        QQC2.Switch {
-            text: root.t("Animacja podczas ładowania", "Charging animation while asleep")
-            checked: root.chargingAnimation
-            onClicked: root.run("set charging_animation " + checked)
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            QQC2.Button {
-                Layout.fillWidth: true
-                text: root.t("Reinicjalizuj", "Reinitialize")
-                onClicked: root.run("reinit")
-            }
-            QQC2.Button {
-                Layout.fillWidth: true
-                text: root.t("Odśwież", "Refresh")
-                onClicked: root.refresh()
             }
         }
     }
