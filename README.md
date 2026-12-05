@@ -14,7 +14,7 @@ Plasma 6.7.3, PipeWire 1.6.8, WirePlumber 0.5.18.
 | [`dsp-lite/`](dsp-lite/README.md) | **Audio enhancement.** Runs the official ASUS/Dolby tuning for this codec on native PipeWire — no EasyEffects. Adds WebRTC microphone enhancement and one Plasma tray applet for both. | **recommended** |
 | [`paddle-m1m2/`](paddle-m1m2/README.md) | Rear buttons (paddles M1/M2), plus a guard that keeps the InputPlumber sysext working after updates. | stable |
 | [`fingerprint-ft9769/`](fingerprint-ft9769/README.md) | Power-button fingerprint reader (FocalTech FT9769): setup script, diagnostics and a guard. | stable |
-| [`decky-ally-rgb/`](decky-ally-rgb/README.md) | **RGB lighting.** Decky Loader plugin source in [`decky-ally-rgb/decky-plugin/`](decky-ally-rgb/decky-plugin/README.md) for RC73XA hardware RGB (`0B05:1B4C`) via HID FEATURE reports + `sysfs`, with sleep resilience and PL/EN UI. Released from this repository with `rgb-v*` tags. | stable |
+| [`decky-ally-rgb/`](decky-ally-rgb/README.md) | **RGB lighting.** Decky Loader plugin source in [`decky-ally-rgb/decky-plugin/`](decky-ally-rgb/decky-plugin/README.md) plus a KDE Plasma tray applet (`decky-ally-rgb/plasma/`) and `ally-rgb` CLI for RC73XA hardware RGB via HID FEATURE reports + `sysfs`, with boot/sleep resilience and PL/EN UI. Released with `rgb-v*` tags. | stable |
 | [`legacy-easyeffects/`](legacy-easyeffects/README.md) | **Legacy audio.** The old EasyEffects-based plugin. Kept for history, not recommended. | legacy |
 
 Modules are independent: install only the ones you need. The one rule is to never run two

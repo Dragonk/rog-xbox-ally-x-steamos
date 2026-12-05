@@ -17,6 +17,7 @@ Dedicated **Decky Loader** plugin for full hardware RGB control on the **ASUS RO
   - **Off**
 - **Sleep resilience:** Automatically re-disables Windows Dynamic Lighting (`0x0059:0x0001`), arms the kernel LED class for `asus_rog_ally` restore, and re-applies the active RGB profile with a widening resume backoff (`0.5 … 30 s`).
 - **Bilingual UI (PL / EN):** Automatically follows Steam's UI language with an optional manual override.
+- **KDE Plasma applet:** The same backend is available from Desktop Mode as a tray applet (`org.deck.allyrgb`), sharing `settings.json` with the Decky plugin.
 
 ## Quick install
 
@@ -33,6 +34,33 @@ chmod +x install.sh
 ```
 
 The installer finds the newest `rgb-v*` release `.zip` in [this repository's releases](https://github.com/Dragonk/rog-xbox-ally-x-steamos/releases), extracts it into `~/homebrew/plugins/`, sets the SELinux context (`chcon`) when applicable (e.g., Bazzite / Fedora), and restarts `plugin_loader.service`.
+
+## KDE Plasma applet (Desktop Mode)
+
+```bash
+curl -fsSL https://github.com/Dragonk/rog-xbox-ally-x-steamos/raw/main/decky-ally-rgb/install-kde.sh | bash
+```
+
+Then add it from: right-click panel → **Add Widgets** → **Ally RGB**.
+
+The applet installs:
+
+- `~/.local/bin/ally-rgb` — CLI backend
+- `~/.local/share/ally-rgb/py_modules/ally_rgb/` — shared Python package
+- `~/.local/share/plasma/plasmoids/org.deck.allyrgb/` — Plasma 6 applet
+
+Both the applet and Decky use `~/homebrew/settings/Decky Ally RGB/settings.json`. Changes made in Desktop Mode are picked up by the Decky service within ~2 s and vice versa.
+
+CLI examples:
+
+```bash
+ally-rgb json
+ally-rgb set mode color_cycle
+ally-rgb set brightness 30
+ally-rgb set color '#00AEFF'
+ally-rgb zone 1 '#FF0000'
+ally-rgb reinit
+```
 
 ## Compatibility
 
