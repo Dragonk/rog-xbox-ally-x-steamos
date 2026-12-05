@@ -105,7 +105,7 @@ jobs:
             echo '```'
           } > notes.md
 
-          flags=(--title "Decky Ally RGB v${VERSION}" --notes-file notes.md)
+          flags=(--title "Decky Ally RGB v${VERSION}" --notes-file notes.md --latest=false)
           if [ "$PRERELEASE" = "true" ]; then
             flags+=(--prerelease)
           else
