@@ -76,106 +76,22 @@ rm -rf "${HOME_DIR}/.local/share/plasma/plasmoids/org.deck.allyrgb"
 cp -a "${SRC}/plasma/org.deck.allyrgb" "${HOME_DIR}/.local/share/plasma/plasmoids/"
 
 echo "4/5 Adding Ally RGB to the system tray"
-
-add_to_system_tray() {
-    local qdbus=""
-    for candidate in qdbus6 qdbus; do
-        if command -v "${candidate}" >/dev/null 2>&1; then
-            qdbus="${candidate}"
-            break
-        fi
-    done
-    if [[ -z "${qdbus}" || "${HOME_DIR}" != "${HOME}" ]]; then
-        return 1
+TRAY_CMD="${HOME_DIR}/.local/bin/ally-rgb"
+TRAY_RESULT=""
+if [[ -x "${TRAY_CMD}" ]]; then
+    if [[ "${HOME_DIR}" == "${HOME}" ]]; then
+        TRAY_RESULT="$("${TRAY_CMD}" plasma-tray-add 2>&1 || true)"
+    elif [[ -n "${SUDO_USER:-}" ]] && command -v sudo >/dev/null 2>&1; then
+        TRAY_RESULT="$(sudo -u "${SUDO_USER}" env HOME="${HOME_DIR}" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u "${SUDO_USER}")/bus" \
+            "${TRAY_CMD}" plasma-tray-add 2>&1 || true)"
     fi
-    local script
-    script=$(cat <<'JS'
-var widgetName = "org.deck.allyrgb";
-var panelsList = panelIds;
-var removedFromPanel = false;
-var addedToTray = false;
-
-for (var i = 0; i < panelsList.length; i++) {
-    var panel = panelById(panelsList[i]);
-    if (!panel) continue;
-    var widgets = panel.widgets();
-    for (var j = widgets.length - 1; j >= 0; j--) {
-        var w = widgets[j];
-        if (w && w.type === widgetName) {
-            w.remove();
-            removedFromPanel = true;
-        }
-    }
-}
-
-for (var i = 0; i < panelsList.length; i++) {
-    var panel = panelById(panelsList[i]);
-    if (!panel) continue;
-    var widgets = panel.widgets();
-    for (var j = 0; j < widgets.length; j++) {
-        var w = widgets[j];
-        if (!w || w.type !== "org.kde.plasma.systemtray") continue;
-        var systrayId = w.readConfig("SystrayContainmentId");
-        if (!systrayId || isNaN(parseInt(systrayId, 10))) {
-            var groups = [["Configuration"], ["General"], []];
-            for (var gi = 0; gi < groups.length; gi++) {
-                w.currentConfigGroup = groups[gi];
-                var candidate = w.readConfig("SystrayContainmentId");
-                if (candidate && !isNaN(parseInt(candidate, 10))) {
-                    systrayId = candidate;
-                    break;
-                }
-            }
-        }
-        if (!systrayId || isNaN(parseInt(systrayId, 10))) {
-            var globalCandidate = w.readGlobalConfig("SystrayContainmentId");
-            if (globalCandidate && !isNaN(parseInt(globalCandidate, 10))) {
-                systrayId = globalCandidate;
-            }
-        }
-        systrayId = parseInt(systrayId, 10);
-        if (!systrayId) continue;
-        var systray = desktopById(systrayId);
-        if (!systray) continue;
-        systray.currentConfigGroup = ["General"];
-        var extra = systray.readConfig("extraItems") || "";
-        var items = extra.length ? extra.split(",") : [];
-        if (items.indexOf(widgetName) === -1) {
-            items.push(widgetName);
-            systray.writeConfig("extraItems", items.join(","));
-            addedToTray = true;
-        }
-        var hidden = systray.readConfig("hiddenItems") || "";
-        var hiddenItems = hidden.length ? hidden.split(",") : [];
-        var hiddenIndex = hiddenItems.indexOf(widgetName);
-        if (hiddenIndex !== -1) {
-            hiddenItems.splice(hiddenIndex, 1);
-            systray.writeConfig("hiddenItems", hiddenItems.join(","));
-        }
-        systray.reloadConfig();
-        break;
-    }
-}
-
-if (addedToTray) print("added-to-tray");
-else if (removedFromPanel) print("moved-to-tray");
-else print("already-in-tray");
-JS
-)
-    for _ in $(seq 1 20); do
-        if timeout 3 "${qdbus}" org.kde.plasmashell /PlasmaShell \
-            org.kde.PlasmaShell.evaluateScript "${script}" >/dev/null 2>&1; then
-            return 0
-        fi
-        sleep 0.5
-    done
-    return 1
-}
-
-if add_to_system_tray; then
-    echo "  Applet registered in the notification area."
+fi
+if [[ "${TRAY_RESULT}" == *'"ok":true'* ]]; then
+    echo "  Registered in the notification area."
 else
     echo "  Could not update the system tray automatically."
+    [[ -n "${TRAY_RESULT}" ]] && echo "  ${TRAY_RESULT}"
 fi
 
 echo "5/5 Restarting Plasma shell"
