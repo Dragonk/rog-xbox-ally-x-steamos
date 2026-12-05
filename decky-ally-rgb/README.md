@@ -1,11 +1,11 @@
 # Decky Ally RGB — Hardware RGB Control for RC73XA
 
-Dedicated **Decky Loader** plugin for full hardware RGB control on the **ASUS ROG Xbox Ally X (RC73XA)** (`0B05:1B4C`) and the **ROG Ally** family, hosted at [Dragonk/decky-ally-rgb](https://github.com/Dragonk/decky-ally-rgb).
+Dedicated **Decky Loader** plugin for full hardware RGB control on the **ASUS ROG Xbox Ally X (RC73XA)** (`0B05:1B4C`) and the **ROG Ally** family. The plugin lives in this repository under [`decky-plugin/`](decky-plugin/) and is released from here with `rgb-v*` tags.
 
 ## Features
 
-- **Direct HID + sysfs control:** Communicates with the controller (`0B05:1B4C`) over HID usage page `0xFF31:0x0080` (found by parsing `/sys/class/hidraw/*/device/report_descriptor`) and manages `sysfs` `sleep_animation` and hardware `config_rgb` (`boot` / `charging`).
-- **Zero external Python dependencies:** Uses only Python stdlib (`os`, `glob`, `asyncio`, `json`), so it works reliably on Decky Loader v3.3.1+ frozen Python 3.14/3.15 without `termios` or `hidapi`.
+- **Direct HID + sysfs control:** Communicates with the controller (`0B05:1B4C`) over HID usage page `0xFF31:0x0079` (found by parsing `/sys/class/hidraw/*/device/report_descriptor`), sends numbered **FEATURE** reports (`0x5D` for Aura effects/brightness, `0x5A` for xpad LED power/set_leds) via `HIDIOCSFEATURE`, and manages `sysfs` `sleep_animation` and hardware `config_rgb` (`boot` / `charging`).
+- **Zero external Python dependencies:** Uses only Python stdlib (`os`, `fcntl`, `glob`, `asyncio`, `json`), so it works reliably on Decky Loader v3.3.1+ frozen Python 3.14/3.15 without `termios` or `hidapi`.
 - **Hardware modes:**
   - **Static**
   - **Breathing** (2 colors)
@@ -15,7 +15,7 @@ Dedicated **Decky Loader** plugin for full hardware RGB control on the **ASUS RO
   - **4 Independent Zones** (2 halves per thumbstick)
   - **Battery Mode** (reactive red → yellow → green + charging pulse)
   - **Off**
-- **Sleep resilience:** Automatically re-disables Windows Dynamic Lighting (`0x0059:0x0001`) and re-applies the active RGB profile after system suspend/resume.
+- **Sleep resilience:** Automatically re-disables Windows Dynamic Lighting (`0x0059:0x0001`), arms the kernel LED class for `asus_rog_ally` restore, and re-applies the active RGB profile with a widening resume backoff (`0.5 … 30 s`).
 - **Bilingual UI (PL / EN):** Automatically follows Steam's UI language with an optional manual override.
 
 ## Quick install
@@ -32,7 +32,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer fetches the latest release `.zip` from [Dragonk/decky-ally-rgb releases](https://github.com/Dragonk/decky-ally-rgb/releases/latest), extracts it into `~/homebrew/plugins/`, sets the SELinux context (`chcon`) when applicable (e.g., Bazzite / Fedora), and restarts `plugin_loader.service`.
+The installer finds the newest `rgb-v*` release `.zip` in [this repository's releases](https://github.com/Dragonk/rog-xbox-ally-x-steamos/releases), extracts it into `~/homebrew/plugins/`, sets the SELinux context (`chcon`) when applicable (e.g., Bazzite / Fedora), and restarts `plugin_loader.service`.
 
 ## Compatibility
 
@@ -44,5 +44,5 @@ The installer fetches the latest release `.zip` from [Dragonk/decky-ally-rgb rel
 
 ## Credits
 
-- Upstream plugin repository: [Dragonk/decky-ally-rgb](https://github.com/Dragonk/decky-ally-rgb)
+- Plugin source: [`decky-plugin/`](decky-plugin/) in this repository.
 - License: MIT (see repository root [`LICENSE`](../LICENSE))

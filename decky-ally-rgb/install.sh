@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="Dragonk/decky-ally-rgb"
-API_URL="https://api.github.com/repos/${REPO}/releases/latest"
+REPO="Dragonk/rog-xbox-ally-x-steamos"
+RELEASES_URL="https://api.github.com/repos/${REPO}/releases?per_page=100"
 PLUGIN_NAME="Decky Ally RGB"
 
 # Resolve target user's home directory even when invoked via sudo.
@@ -29,12 +29,15 @@ for cmd in curl unzip; do
     fi
 done
 
-echo "Fetching latest release metadata from ${REPO}..."
-RELEASE_JSON="$(curl -fsSL "${API_URL}")"
-ZIP_URL="$(printf '%s\n' "${RELEASE_JSON}" | grep -oE '"browser_download_url":[[:space:]]*"[^"]+\.zip"' | head -n1 | cut -d'"' -f4 || true)"
+echo "Fetching the latest Decky Ally RGB release from ${REPO}..."
+RELEASES_JSON="$(curl -fsSL "${RELEASES_URL}")"
+ZIP_URL="$(printf '%s\n' "${RELEASES_JSON}" \
+    | grep -oE "https://[^\"]+/releases/download/rgb-v[^\"]+/Decky-Ally-RGB-v[^\"]+\.zip" \
+    | head -n1 || true)"
 
 if [[ -z "${ZIP_URL}" ]]; then
-    echo "Error: could not find a .zip asset in the latest release of ${REPO}." >&2
+    echo "Error: could not find a Decky Ally RGB (rgb-v*) .zip asset in ${REPO} releases." >&2
+    echo "See https://github.com/${REPO}/releases" >&2
     exit 1
 fi
 
