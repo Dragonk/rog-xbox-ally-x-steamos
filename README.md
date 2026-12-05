@@ -98,7 +98,12 @@ Add the applet to the panel: right-click the system tray → *Configure System T
 dsp on | off | toggle | status
 dsp preset movie balanced
 dsp mic on | off
+dsp leveler on | off
 ```
+
+The leveler (autogain) is **on** by default: it is what makes quiet dialogue/game audio
+about +6 dB louder than a plain bypass. Turn it off if you prefer untouched dynamics
+(`dsp leveler off` or the switch in the Decky panel / Plasma applet).
 
 Left click the tray icon for the popup, right click for quick profiles. Everything is
 bilingual: Polish or English follows the system locale.
@@ -109,6 +114,33 @@ If the legacy EasyEffects variant is also installed, disable it before using `ds
 (`systemctl --user disable --now decky-rog-ally-audio-*`). Two DSPs in one path make every
 listening test meaningless.
 
+On CachyOS and Bazzite there is a **third** chain shipped by the distribution:
+`/etc/pipewire/pipewire.conf.d/filter-chain.conf` -> a virtual sink called **ROG Ally/X**
+(with the Bazzite convolver). Its `node.target` points at `pci-0000_09_00.6`, which does not
+exist on the Xbox Ally X (the codec is at `pci-0000_64_00.6`), so its output used to be
+re-routed into `allydsp_in` and every sound went through two DSPs.
+
+The installer now detects CachyOS/Bazzite and moves that file aside
+(`filter-chain.conf.disabled-by-ally-audio`, fully reversible). You can also do it later by
+hand with `./dsp-lite/fix-distro.sh`. At runtime `apply.sh` also refuses to let
+`ROG Ally/X corrected` feed `allydsp_in`, and `streams.sh` never moves the outputs of other
+filter chains, so stacking cannot come back after a package update.
+
+### CachyOS / Bazzite notes
+
+* Everything user-facing is distro-agnostic: `dsp on|off|toggle|status|preset`,
+  `dsp mic on|off`. The state lives in `~/ally-dsp-fix/state.json`, **not** in the Decky
+  plugin's `settings.json` (the SteamOS plugin was named `Ally DSP`, the newer one is
+  `ally-audio`; that name mismatch is why the ON/OFF switch used to do nothing).
+* The physical sink name is auto-detected if the PCI address differs from SteamOS.
+* `apply.sh` keeps the chain alive and re-creates the microphone module after a PipeWire
+  restart (the 3-minute timer is the self-heal path).
+* Volume curve: PipeWire uses a **cubic** scale, so 8 % on the slider is about −66 dB
+  (Windows is much louder at the same percentage). At 100 % both systems reach 0 dBFS;
+  compare loudness at high slider positions, not at 10-20 %.
+* The `[Unit]` files still assume the Decky home directory (`/home/deck`); `dsp.sh` and
+  friends use `$HOME`, so they also work for another username after editing the units.
+
 ### What was measured
 
 * linear stage matches the official FIR with **max 0.01 dB** deviation
@@ -116,8 +148,11 @@ listening test meaningless.
 * chain processes after a plain service restart: **+2.89 dB** (null target), **+9.34 dB**
   at −40 dBFS
 * cost: **5.49 %** of one core, 46 MB RSS
-* parity with Windows: regulator on, bass off, **leveler off** (not enabled in the ASUS
-  tuning), default profile `movie`
+* parity with Windows: regulator on, bass off, **leveler/autogain on in the shipped preset**
+  (it is what makes quiet content ~+6 dB louder than a plain bypass), default profile `movie`
+* measured on CachyOS (RC73XA, same pink noise, internal mic, 40 % volume): bypass = 0 dB,
+  Ally DSP = **+6.1 dB** overall (+8…12 dB at 1-4 kHz), Bazzite `game.wav` convolver =
+  **-2.3 dB** overall (-10…-15 dB at 0.5-4 kHz, i.e. wrong for this device)
 
 ## Rear buttons — `paddle-m1m2`
 

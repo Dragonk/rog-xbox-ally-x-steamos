@@ -1,6 +1,6 @@
 {
   "name": "ally-audio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "private": true,
   "description": "Decky panel for the Ally Audio DSP chain (built with the official Decky toolchain)",

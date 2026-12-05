@@ -6,8 +6,9 @@ const getState = callable<[], State>("get_state");
 const setEnabled = callable<[boolean], State>("set_enabled");
 const setPreset = callable<[string, string], State>("set_preset");
 const setMic = callable<[boolean], State>("set_mic");
+const setLeveler = callable<[boolean], State>("set_leveler");
 
-type State = { enabled: boolean; active: number; preset: string; mic: string; lang?: string };
+type State = { enabled: boolean; active: number; preset: string; mic: string; leveler: string; lang?: string };
 
 const S = {
   pl: {
@@ -15,6 +16,8 @@ const S = {
     state: "Stan",
     enhancement: "Ulepszenie audio",
     enhancementDesc: "Tuning Dolby dla głośników. Wyłączone = dźwięk bez przetwarzania.",
+    leveler: "Wyrównywanie głośności",
+    levelerDesc: "Autogain podnosi ciche dźwięki (ok. +6 dB). Wyłącz, aby zachować więcej dynamiki.",
     profile: "Profil",
     voicing: "Brzmienie",
     mic: "Ulepszenie mikrofonu",
@@ -31,6 +34,8 @@ const S = {
     state: "Status",
     enhancement: "Audio enhancement",
     enhancementDesc: "Dolby tuning for the speakers. Off = unprocessed sound.",
+    leveler: "Volume leveler",
+    levelerDesc: "Autogain raises quiet sounds (~+6 dB). Disable it for more dynamics.",
     profile: "Profile",
     voicing: "Voicing",
     mic: "Microphone enhancement",
@@ -90,6 +95,15 @@ function Content() {
           checked={!!(state && state.enabled)}
           disabled={busy}
           onChange={(value: boolean) => act(setEnabled(value))}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField
+          label={t.leveler}
+          description={t.levelerDesc}
+          checked={!!state && state.leveler !== "off"}
+          disabled={busy}
+          onChange={(value: boolean) => act(setLeveler(value))}
         />
       </PanelSectionRow>
       <PanelSectionRow>

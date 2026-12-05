@@ -2,7 +2,9 @@
 Description=Ally DSP: reaguj na zmiane presetu w pluginie
 
 [Path]
-PathChanged=/home/deck/homebrew/data/Ally DSP/active/chain.conf
+# dsp.sh zapisuje tu wybrany preset i od razu wola apply.sh; path unit lapie
+# tez zewnetrzne zmiany (np. stary panel SteamOS).
+PathChanged=%h/ally-dsp-fix/preset.state
 Unit=ally-dsp-apply.service
 
 [Install]

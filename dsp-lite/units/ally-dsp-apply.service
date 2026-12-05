@@ -4,4 +4,4 @@ After=pipewire.service wireplumber.service
 
 [Service]
 Type=oneshot
-ExecStart=/home/deck/ally-dsp-fix/apply.sh
+ExecStart=%h/ally-dsp-fix/apply.sh

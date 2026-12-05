@@ -39,7 +39,7 @@ From the official ASUS `Default_settings.json` / tuning XML for this codec:
 | regulator (multiband compressor) | always on | on |
 | bass enhancer | off | off |
 | IEQ | off (`ieq-amount = 10`) | not forced |
-| volume leveler | not enabled in this tuning | **off** (was wrongly on before) |
+| volume leveler | enabled in the shipped preset | **on** (autogain; ~+6 dB vs bypass) |
 | default profile | `movie` | `movie/balanced` |
 
 ## One-command install
@@ -98,6 +98,7 @@ both localizations. Details: [`decky-plugin/test/README.md`](decky-plugin/test/R
 dsp on | off | toggle | status
 dsp preset movie balanced
 dsp mic on | off
+dsp leveler on | off
 ```
 
 ## Verification

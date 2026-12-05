@@ -15,6 +15,7 @@ PlasmoidItem {
     property bool dspActive: false
     property string preset: "game/balanced"
     property string micState: "on"
+    property bool levelerOn: true
 
     readonly property var profileIds: ["game", "dynamic", "movie", "music", "voice"]
     readonly property var voicingIds: ["balanced", "detailed", "warm"]
@@ -48,6 +49,7 @@ PlasmoidItem {
                 root.dspActive = (j.active === 1)
                 if (j.preset) root.preset = j.preset
                 if (j.mic) root.micState = j.mic
+                if (j.leveler) root.levelerOn = (j.leveler !== "off")
             } catch (e) { }
             exec.disconnectSource(sourceName)
         }
@@ -61,6 +63,10 @@ PlasmoidItem {
     }
     function toggleMic() {
         exec.run("/home/deck/ally-dsp-fix/dsp.sh mic " + (root.micState === "on" ? "off" : "on"))
+        later.restart()
+    }
+    function toggleLeveler() {
+        exec.run("/home/deck/ally-dsp-fix/dsp.sh leveler " + (root.levelerOn ? "off" : "on"))
         later.restart()
     }
     function setPreset(profile, voicing) {
@@ -96,6 +102,13 @@ PlasmoidItem {
                 : root.t("Włącz ulepszenie mikrofonu", "Turn microphone enhancement on")
             icon.name: root.micState === "on" ? "audio-input-microphone" : "audio-input-microphone-muted"
             onTriggered: root.toggleMic()
+        },
+        PlasmaCore.Action {
+            text: root.levelerOn
+                ? root.t("Wyłącz wyrównywanie głośności", "Turn volume leveler off")
+                : root.t("Włącz wyrównywanie głośności", "Turn volume leveler on")
+            icon.name: "audio-volume-high"
+            onTriggered: root.toggleLeveler()
         },
         PlasmaCore.Action {
             text: root.t("Profil", "Profile")
@@ -210,6 +223,18 @@ PlasmoidItem {
                 ? root.t("Wyłącz ulepszenie mikrofonu", "Turn microphone enhancement off")
                 : root.t("Włącz ulepszenie mikrofonu", "Turn microphone enhancement on")
             onClicked: root.toggleMic()
+        }
+        QQC2.Label {
+            text: root.t("Wyrównywanie głośności", "Volume leveler") + ": "
+                + (root.levelerOn ? root.t("włączone", "on") : root.t("wyłączone", "off"))
+            font.bold: true
+        }
+        QQC2.Button {
+            Layout.fillWidth: true
+            text: root.levelerOn
+                ? root.t("Wyłącz wyrównywanie głośności", "Turn volume leveler off")
+                : root.t("Włącz wyrównywanie głośności", "Turn volume leveler on")
+            onClicked: root.toggleLeveler()
         }
         QQC2.Label {
             text: root.t("Profil", "Profile")

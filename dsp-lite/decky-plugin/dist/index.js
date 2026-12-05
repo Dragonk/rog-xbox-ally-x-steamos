@@ -26,12 +26,15 @@ const getState = callable("get_state");
 const setEnabled = callable("set_enabled");
 const setPreset = callable("set_preset");
 const setMic = callable("set_mic");
+const setLeveler = callable("set_leveler");
 const S = {
     pl: {
         title: "Ally Audio",
         state: "Stan",
         enhancement: "Ulepszenie audio",
         enhancementDesc: "Tuning Dolby dla głośników. Wyłączone = dźwięk bez przetwarzania.",
+        leveler: "Wyrównywanie głośności",
+        levelerDesc: "Autogain podnosi ciche dźwięki (ok. +6 dB). Wyłącz, aby zachować więcej dynamiki.",
         profile: "Profil",
         voicing: "Brzmienie",
         mic: "Ulepszenie mikrofonu",
@@ -48,6 +51,8 @@ const S = {
         state: "Status",
         enhancement: "Audio enhancement",
         enhancementDesc: "Dolby tuning for the speakers. Off = unprocessed sound.",
+        leveler: "Volume leveler",
+        levelerDesc: "Autogain raises quiet sounds (~+6 dB). Disable it for more dynamics.",
         profile: "Profile",
         voicing: "Voicing",
         mic: "Microphone enhancement",
@@ -86,7 +91,7 @@ function Content() {
     const [profile, voicing] = ((state && state.preset) || "movie/balanced").split("/");
     return (SP_JSX.jsxs(DFL.PanelSection, { title: t.title, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.state, children: state === null
                         ? "…"
-                        : (state.enabled ? t.on : t.off) + " · " + (t.profiles[profile] || profile) + " / " + (t.voicings[voicing] || voicing) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.enhancement, description: t.enhancementDesc, checked: !!(state && state.enabled), disabled: busy, onChange: (value) => act(setEnabled(value)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.profile, rgOptions: Object.keys(t.profiles).map((k) => ({ data: k, label: t.profiles[k] })), selectedOption: profile, disabled: busy, onChange: (option) => act(setPreset(option.data, voicing)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.voicing, rgOptions: Object.keys(t.voicings).map((k) => ({ data: k, label: t.voicings[k] })), selectedOption: voicing, disabled: busy, onChange: (option) => act(setPreset(profile, option.data)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.mic, description: t.micDesc, checked: !!state && state.mic === "on", disabled: busy, onChange: (value) => act(setMic(value)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: refresh, disabled: busy, children: t.refresh }) }), failed ? (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.error, children: "" }) })) : null] }));
+                        : (state.enabled ? t.on : t.off) + " · " + (t.profiles[profile] || profile) + " / " + (t.voicings[voicing] || voicing) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.enhancement, description: t.enhancementDesc, checked: !!(state && state.enabled), disabled: busy, onChange: (value) => act(setEnabled(value)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.leveler, description: t.levelerDesc, checked: !!state && state.leveler !== "off", disabled: busy, onChange: (value) => act(setLeveler(value)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.profile, rgOptions: Object.keys(t.profiles).map((k) => ({ data: k, label: t.profiles[k] })), selectedOption: profile, disabled: busy, onChange: (option) => act(setPreset(option.data, voicing)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.voicing, rgOptions: Object.keys(t.voicings).map((k) => ({ data: k, label: t.voicings[k] })), selectedOption: voicing, disabled: busy, onChange: (option) => act(setPreset(profile, option.data)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.mic, description: t.micDesc, checked: !!state && state.mic === "on", disabled: busy, onChange: (value) => act(setMic(value)) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: refresh, disabled: busy, children: t.refresh }) }), failed ? (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.error, children: "" }) })) : null] }));
 }
 var index = definePlugin(() => ({
     name: t.title,

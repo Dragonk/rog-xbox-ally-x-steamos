@@ -28,7 +28,7 @@ g.DFL = {
   staticClasses: { Title: 'DialogHeader' },
 };
 
-let state = { enabled: true, active: 1, preset: 'movie/balanced', mic: 'off' };
+let state = { enabled: true, active: 1, preset: 'movie/balanced', mic: 'off', leveler: 'on' };
 const calls = [];
 const connectArgs = [];
 g.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit = {
@@ -42,6 +42,7 @@ g.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit = 
         if (fn === 'set_enabled') state = { ...state, enabled: args[0] };
         if (fn === 'set_preset') state = { ...state, preset: args[0] + '/' + args[1] };
         if (fn === 'set_mic') state = { ...state, mic: args[0] ? 'on' : 'off' };
+        if (fn === 'set_leveler') state = { ...state, leveler: args[0] ? 'on' : 'off' };
         return state;
       },
     };
@@ -76,13 +77,14 @@ check('plugin connects with API v2 as "Ally Audio"', connectArgs.length === 1 &&
 
 const toggles = nodes('ToggleField');
 const drops = nodes('DropdownItem');
-check('two toggles + two dropdowns rendered', toggles.length === 2 && drops.length === 2, `toggles=${toggles.length} drops=${drops.length}`);
+check('three toggles + two dropdowns rendered', toggles.length === 3 && drops.length === 2, `toggles=${toggles.length} drops=${drops.length}`);
 
 const tEnh = toggles.find((n) => /audio/i.test(label(n)));
 const tMic = toggles.find((n) => /mikrofon|microphone/i.test(label(n)));
+const tLev = toggles.find((n) => /leveler|wyrównywanie|wyrownanie/i.test(label(n)));
 const dProf = drops.find((n) => /profil/i.test(label(n)));
 const dVoic = drops.find((n) => /brzmienie|voicing/i.test(label(n)));
-check('controls findable by localized label', !!tEnh && !!tMic && !!dProf && !!dVoic);
+check('controls findable by localized label', !!tEnh && !!tMic && !!tLev && !!dProf && !!dVoic);
 
 if (!FAIL) {
   check('get_state fetched on mount', calls.includes('get_state()'), calls.join(' '));
@@ -105,14 +107,19 @@ if (!FAIL) {
   await act(async () => { await nodes('ToggleField').find((n) => /mikrofon|microphone/i.test(label(n))).props.onChange(true); });
   await flush();
   check('mic toggle calls set_mic(true)', calls.includes('set_mic(true)'), calls.join(' '));
+
+  await act(async () => { await nodes('ToggleField').find((n) => /leveler|wyrównywanie|wyrownanie/i.test(label(n))).props.onChange(false); });
+  await flush();
+  check('leveler toggle calls set_leveler(false)', calls.includes('set_leveler(false)'), calls.join(' '));
+  check('leveler toggle re-renders as off', nodes('ToggleField').find((n) => /leveler|wyrównywanie|wyrownanie/i.test(label(n))).props.checked === false);
 } else {
   const errText = lang.startsWith('pl') ? 'Brak połączenia z backendem' : 'No connection to the backend';
   check('backend failure surfaces an error row', allText.includes(errText), 'expected "' + errText + '"');
 }
 
 const expect = lang.startsWith('pl')
-  ? ['Ulepszenie audio', 'Profil', 'Brzmienie', 'Ulepszenie mikrofonu', 'Film', 'Zbalansowane', 'Odśwież']
-  : ['Audio enhancement', 'Profile', 'Voicing', 'Microphone enhancement', 'Movie', 'Balanced', 'Refresh'];
+  ? ['Ulepszenie audio', 'Wyrównywanie głośności', 'Profil', 'Brzmienie', 'Ulepszenie mikrofonu', 'Film', 'Zbalansowane', 'Odśwież']
+  : ['Audio enhancement', 'Volume leveler', 'Profile', 'Voicing', 'Microphone enhancement', 'Movie', 'Balanced', 'Refresh'];
 for (const word of expect) check('localized "' + word + '"', allText.includes(word));
 check('no leftover globals from the old broken build', !/sp_dfl|DECKY_API/.test(allText));
 check('no leftover legacy wording', !/wyłącz mikrofon|enable microphone/i.test(allText));

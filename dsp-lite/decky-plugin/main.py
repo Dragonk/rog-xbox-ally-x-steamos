@@ -45,6 +45,10 @@ class Plugin:
         await asyncio.to_thread(_run, [MIC, "on" if enabled else "off"])
         return await self.get_state()
 
+    async def set_leveler(self, enabled: bool):
+        await asyncio.to_thread(_run, [DSP, "leveler", "on" if enabled else "off"])
+        return await self.get_state()
+
     async def _main(self):
         decky.logger.info("Ally Audio backend started")
 

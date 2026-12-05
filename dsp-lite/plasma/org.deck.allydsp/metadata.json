@@ -7,7 +7,7 @@
     "Description": "Toggle and check the Dolby tuning for the ROG Xbox Ally X speakers",
     "Description[pl]": "Wlaczanie i podglad tuningu Dolby dla glosnikow ROG Xbox Ally X",
     "Icon": "audio-speakers-symbolic",
-    "Version": "1.0",
+    "Version": "1.1.0",
     "License": "MIT",
     "Category": "Multimedia",
     "Authors": [
