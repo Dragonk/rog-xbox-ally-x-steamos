@@ -228,7 +228,10 @@ PlasmoidItem {
         PlasmaCore.Action {
             text: root.t("Panel sterowania", "Control panel")
             icon.name: "configure"
-            onTriggered: root.expanded = true
+            onTriggered: {
+                console.log("AllyRGB control panel action");
+                root.expanded = true;
+            }
         },
         PlasmaCore.Action {
             text: root.t("Reinicjalizuj", "Reinitialize")
@@ -241,7 +244,10 @@ PlasmoidItem {
         id: compact
         Layout.minimumWidth: Kirigami.Units.iconSizes.smallMedium
         Layout.minimumHeight: Kirigami.Units.iconSizes.smallMedium
-        onClicked: root.expanded = !root.expanded
+        onClicked: {
+            console.log("AllyRGB compact clicked");
+            root.expanded = !root.expanded;
+        }
 
         Kirigami.Icon {
             anchors.fill: parent
@@ -264,9 +270,9 @@ PlasmoidItem {
 
     fullRepresentation: ColumnLayout {
         Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 34
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 20
         spacing: Kirigami.Units.smallSpacing
+
+        Component.onCompleted: console.log("AllyRGB fullRepresentation loaded")
 
         RowLayout {
             Layout.fillWidth: true
