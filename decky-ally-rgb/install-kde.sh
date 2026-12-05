@@ -91,7 +91,6 @@ if [[ "${TRAY_RESULT}" == *'"ok":true'* ]]; then
     echo "  Registered in the notification area."
 else
     echo "  Ally RGB is marked EnabledByDefault; the system tray will load it after restart."
-    [[ -n "${TRAY_RESULT}" ]] && echo "  (${TRAY_RESULT})"
 fi
 
 echo "5/5 Restarting Plasma shell"
