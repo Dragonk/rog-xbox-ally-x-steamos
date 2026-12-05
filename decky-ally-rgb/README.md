@@ -41,7 +41,7 @@ The installer finds the newest `rgb-v*` release `.zip` in [this repository's rel
 curl -fsSL https://github.com/Dragonk/rog-xbox-ally-x-steamos/raw/main/decky-ally-rgb/install-kde.sh | bash
 ```
 
-Then add it from: right-click panel → **Add Widgets** → **Ally RGB**.
+Then add it from: right-click panel → **Add Widgets** → **Ally RGB**. The installer also tries to add it to the first panel automatically (`qdbus6`/`qdbus`), like the audio applet.
 
 The applet installs:
 
@@ -60,6 +60,18 @@ ally-rgb set brightness 30
 ally-rgb set color '#00AEFF'
 ally-rgb zone 1 '#FF0000'
 ally-rgb reinit
+ally-rgb diagnose
+```
+
+`diagnose` prints settings, every ASUS hidraw device with its collections and report IDs/sizes, the LED sysfs state, the latest Decky plugin log and relevant kernel/`plugin_loader` journal lines. If lighting still fails, run it and send the output.
+
+Protocol smoke tests (use them to tell which path your MCU accepts):
+
+```bash
+ally-rgb debug xpad-red      # 0x5A D1 08 0C static red (kernel set_leds)
+ally-rgb debug aura-red      # 0x5D B3 static red
+ally-rgb debug aura-cycle    # 0x5D B3 color cycle
+ally-rgb debug off
 ```
 
 ## Compatibility

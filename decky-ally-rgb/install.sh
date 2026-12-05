@@ -33,7 +33,7 @@ echo "Fetching the latest Decky Ally RGB release from ${REPO}..."
 RELEASES_JSON="$(curl -fsSL "${RELEASES_URL}")"
 ZIP_URL="$(printf '%s\n' "${RELEASES_JSON}" \
     | grep -oE "https://[^\"]+/releases/download/rgb-v[^\"]+/Decky-Ally-RGB-v[^\"]+\.zip" \
-    | head -n1 || true)"
+    | sort -uV | tail -n1 || true)"
 
 if [[ -z "${ZIP_URL}" ]]; then
     echo "Error: could not find a Decky Ally RGB (rgb-v*) .zip asset in ${REPO} releases." >&2
