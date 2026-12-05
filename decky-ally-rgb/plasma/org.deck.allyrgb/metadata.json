@@ -7,9 +7,10 @@
     "Description": "Control the joystick RGB rings on the ASUS ROG Xbox Ally X",
     "Description[pl]": "Sterowanie podswietleniem ringow analogow w ASUS ROG Xbox Ally X",
     "Icon": "preferences-desktop-display",
-    "Version": "1.0",
+    "Version": "1.1",
     "License": "MIT",
-    "Category": "Hardware",
+    "Category": "System Information",
+    "EnabledByDefault": true,
     "Authors": [
       {
         "Name": "local"
