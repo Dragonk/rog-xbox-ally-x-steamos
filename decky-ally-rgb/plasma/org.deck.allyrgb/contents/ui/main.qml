@@ -230,7 +230,7 @@ PlasmoidItem {
             icon.name: "configure"
             onTriggered: {
                 console.log("AllyRGB control panel action");
-                controlPopup.open();
+                controlPopup.visible = true;
             }
         },
         PlasmaCore.Action {
@@ -245,7 +245,7 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.iconSizes.smallMedium
         Layout.minimumHeight: Kirigami.Units.iconSizes.smallMedium
         hoverEnabled: true
-        onClicked: controlPopup.open()
+        onClicked: controlPopup.visible = true
 
         Kirigami.Icon {
             anchors.fill: parent
@@ -270,31 +270,19 @@ PlasmoidItem {
         applet: root
     }
 
-    QQC2.Popup {
+    PlasmaCore.AppletPopup {
         id: controlPopup
-        width: Kirigami.Units.gridUnit * 20
-        height: Kirigami.Units.gridUnit * 32
-        x: parent ? Math.round((parent.width - width) / 2) : 0
-        y: {
-            if (!parent)
-                return 0;
-            if (Plasmoid.location === PlasmaCore.Types.TopEdge)
-                return parent.height + Kirigami.Units.smallSpacing;
-            return -height - Kirigami.Units.smallSpacing;
-        }
-        modal: false
-        focus: true
-        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
-        background: Rectangle {
-            color: Kirigami.Theme.backgroundColor
-            border.width: 1
-            border.color: Kirigami.Theme.textColor
-            radius: Kirigami.Units.smallSpacing
-        }
-        contentItem: QQC2.ScrollView {
+        visible: false
+        appletInterface: root
+        hideOnWindowDeactivate: true
+
+        mainItem: QQC2.ScrollView {
             id: controlScroll
+            width: Kirigami.Units.gridUnit * 20
+            height: Kirigami.Units.gridUnit * 32
             contentWidth: availableWidth
             contentHeight: panelItem.implicitHeight
+
             ControlPanel {
                 id: panelItem
                 applet: root
