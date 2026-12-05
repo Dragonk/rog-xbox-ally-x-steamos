@@ -41,7 +41,9 @@ The installer finds the newest `rgb-v*` release `.zip` in [this repository's rel
 curl -fsSL https://github.com/Dragonk/rog-xbox-ally-x-steamos/raw/main/decky-ally-rgb/install-kde.sh | bash
 ```
 
-Then it appears in the **notification area / system tray**, next to **Ally DSP** — the installer registers it in the system tray and removes the accidental panel widget from 0.1.11. If it is not visible, open the tray settings and enable **Ally RGB** under *Application Status*.
+The installer installs a udev rule (`/etc/udev/rules.d/99-rog-ally-rgb.rules`, needs `sudo`) so the desktop user may write to the ASUS hidraw nodes; the Decky plugin runs as root and does not need it.
+
+It registers the applet in the **notification area / system tray**, next to **Ally DSP**, and removes the accidental panel widget from 0.1.11. If it is not visible, open the tray settings and enable **Ally RGB** under *Application Status*.
 
 The applet installs:
 

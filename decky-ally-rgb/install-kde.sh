@@ -40,18 +40,35 @@ if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
     HOME_DIR="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
 fi
 
-echo "1/4 Installing Python backend to ${HOME_DIR}/.local/share/ally-rgb"
+SUDO=""
+if [[ "${EUID}" -ne 0 ]]; then
+    SUDO="sudo"
+fi
+
+echo "1/5 Installing udev rule for ASUS hidraw access"
+RULE_FILE="/etc/udev/rules.d/99-rog-ally-rgb.rules"
+RULE_LINE='SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1b4c", TAG+="uaccess"'
+if [[ -n "${SUDO}" ]] && ! command -v sudo >/dev/null 2>&1; then
+    echo "  Warning: sudo not found; the KDE applet will not be able to write to /dev/hidraw*." >&2
+else
+    printf '%s\n' "${RULE_LINE}" | ${SUDO} tee "${RULE_FILE}" >/dev/null
+    ${SUDO} udevadm control --reload-rules || true
+    ${SUDO} udevadm trigger --subsystem-match=hidraw || true
+    echo "  Installed ${RULE_FILE}"
+fi
+
+echo "2/5 Installing Python backend to ${HOME_DIR}/.local/share/ally-rgb"
 install -d "${HOME_DIR}/.local/share/ally-rgb/py_modules" "${HOME_DIR}/.local/bin"
 rm -rf "${HOME_DIR}/.local/share/ally-rgb/py_modules/ally_rgb"
 cp -a "${SRC}/decky-plugin/py_modules/ally_rgb" "${HOME_DIR}/.local/share/ally-rgb/py_modules/"
 install -m 755 "${SRC}/bin/ally-rgb" "${HOME_DIR}/.local/bin/ally-rgb"
 
-echo "2/4 Installing Plasma applet"
+echo "3/5 Installing Plasma applet"
 install -d "${HOME_DIR}/.local/share/plasma/plasmoids"
 rm -rf "${HOME_DIR}/.local/share/plasma/plasmoids/org.deck.allyrgb"
 cp -a "${SRC}/plasma/org.deck.allyrgb" "${HOME_DIR}/.local/share/plasma/plasmoids/"
 
-echo "3/4 Adding Ally RGB to the system tray"
+echo "4/5 Adding Ally RGB to the system tray"
 
 add_to_system_tray() {
     local qdbus=""
@@ -136,7 +153,7 @@ else
     echo "  Could not update the system tray automatically."
 fi
 
-echo "4/4 Restarting Plasma shell"
+echo "5/5 Restarting Plasma shell"
 if [[ "${HOME_DIR}" == "${HOME}" ]] && command -v systemctl >/dev/null 2>&1; then
     systemctl --user restart plasma-plasmashell.service || true
 elif [[ -n "${SUDO_USER:-}" ]] && command -v sudo >/dev/null 2>&1; then
