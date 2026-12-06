@@ -23,13 +23,22 @@ Each row links to the repository's own README, releases and install instructions
 
 ## Recommended setup
 
-1. **Audio** — install [Ally Audio](https://github.com/Dragonk/decky-ally-audio) and run
-   its `install.sh`. It replaces the EasyEffects stack with a native PipeWire chain.
+All Decky plugins are clean-install friendly: install the release ZIP from Decky and the
+panel configures the rest. **Ally Audio** installs the PipeWire stack, **Ally Fingerprint**
+installs fprintd, enrolls a finger and adds PAM/guard, and **Decky Ally RGB** installs the
+udev rule and CLI. KDE applets are installed only when Plasma is detected; GNOME/headless
+systems get only the CLI/udev parts.
+
+1. **Audio** — install [Ally Audio](https://github.com/Dragonk/decky-ally-audio) from Decky
+   and use **Setup → Install audio stack**. It replaces the EasyEffects stack with a native
+   PipeWire chain; `install.sh` remains for CLI-only setups.
 2. **RGB** — install [Decky Ally RGB](https://github.com/Dragonk/decky-ally-rgb) from its
-   latest release, then optionally the KDE applet from the same repository.
-3. **Fingerprint** — run the setup script from
-   [Ally Fingerprint](https://github.com/Dragonk/decky-fingerprint-unlock) once, enroll a
-   finger, then install the guard. The Decky plugin is included in the same repository.
+   latest release. The plugin installs the udev rule and CLI, and the KDE applet only when
+   Plasma is present.
+3. **Fingerprint** — install
+   [Ally Fingerprint](https://github.com/Dragonk/decky-fingerprint-unlock) from Decky and use
+   **Set up fingerprint**: it installs fprintd, enrolls a finger, adds PAM and installs the
+   guard. The setup script remains for manual use.
 4. **Frame generation** — install
    [Decky OptiScaler](https://github.com/Dragonk/decky-optiscaler) and pick a game in the
    panel. It is not device-specific.
