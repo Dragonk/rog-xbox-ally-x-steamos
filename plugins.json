@@ -1,0 +1,54 @@
+{
+  "device": "ASUS ROG Xbox Ally X (RC73XA)",
+  "updated": "2026-12-06",
+  "plugins": [
+    {
+      "id": "ally-audio",
+      "name": "Ally Audio",
+      "repo": "https://github.com/Dragonk/decky-ally-audio",
+      "type": "decky",
+      "status": "recommended",
+      "description": "Official ASUS/Dolby tuning on native PipeWire, WebRTC microphone enhancement, Decky panel and Plasma applet."
+    },
+    {
+      "id": "decky-ally-rgb",
+      "name": "Decky Ally RGB",
+      "repo": "https://github.com/Dragonk/decky-ally-rgb",
+      "type": "decky",
+      "status": "stable",
+      "description": "Hardware RGB control, boot/sleep recovery, PL/EN Decky panel, KDE applet and CLI."
+    },
+    {
+      "id": "ally-fingerprint",
+      "name": "Ally Fingerprint",
+      "repo": "https://github.com/Dragonk/decky-fingerprint-unlock",
+      "type": "decky",
+      "status": "stable",
+      "description": "FocalTech FT9769 fingerprint unlock, diagnostics, PL/EN UI, setup script and update-surviving guard."
+    },
+    {
+      "id": "decky-optiscaler",
+      "name": "Decky OptiScaler",
+      "repo": "https://github.com/Dragonk/decky-optiscaler",
+      "type": "decky",
+      "status": "stable",
+      "description": "Frame generation and upscaling per game from Game Mode; universal, not device-specific."
+    },
+    {
+      "id": "paddle-m1m2",
+      "name": "Paddle M1/M2",
+      "repo": "https://github.com/Dragonk/paddle-m1m2",
+      "type": "script",
+      "status": "stable",
+      "description": "Rear-button InputPlumber sysext guard for SteamOS updates."
+    },
+    {
+      "id": "rog-ally-audio",
+      "name": "ROG Ally Audio",
+      "repo": "https://github.com/Dragonk/decky-rog-ally-audio",
+      "type": "decky",
+      "status": "legacy",
+      "description": "Old EasyEffects-based audio plugin, kept for existing users."
+    }
+  ]
+}

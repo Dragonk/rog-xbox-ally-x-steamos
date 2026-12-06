@@ -1,7 +1,0 @@
-[Unit]
-Description=Ally DSP: przelicz render.conf z aktualnego presetu pluginu
-After=pipewire.service wireplumber.service
-
-[Service]
-Type=oneshot
-ExecStart=%h/ally-dsp-fix/apply.sh

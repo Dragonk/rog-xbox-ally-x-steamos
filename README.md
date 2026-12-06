@@ -1,186 +1,69 @@
-# ASUS ROG Xbox Ally X (RC73XA) on SteamOS — fixes and enhancements
+# ASUS ROG Xbox Ally X (RC73XA) on SteamOS — plugin tracker
 
-Small, self-contained modules that make hardware features of the **ASUS ROG Xbox Ally X**
-behave on **SteamOS** the way they do on Windows. Each module lives in its own directory,
-installs into the user's home, and ships a systemd guard so it survives SteamOS updates.
+This repository is the **index** for the plugins and hardware modules I maintain for the
+ASUS ROG Xbox Ally X. Each plugin lives in its own repository, has its own releases and
+updates independently. This repository only tracks what exists, what it does, and where to
+get it.
 
 Real-device tested on RC73XA, SteamOS 3.9.5 (build 20261023.100), kernel 7.2.7-valve2,
 Plasma 6.7.3, PipeWire 1.6.8, WirePlumber 0.5.18.
 
-## Modules
+## Plugins and modules
 
-| Directory | What it does | Status |
-|---|---|---|
-| [`dsp-lite/`](dsp-lite/README.md) | **Audio enhancement.** Runs the official ASUS/Dolby tuning for this codec on native PipeWire — no EasyEffects. Adds WebRTC microphone enhancement and one Plasma tray applet for both. | **recommended** |
-| [`paddle-m1m2/`](paddle-m1m2/README.md) | Rear buttons (paddles M1/M2), plus a guard that keeps the InputPlumber sysext working after updates. | stable |
-| [`fingerprint-ft9769/`](fingerprint-ft9769/README.md) | Power-button fingerprint reader (FocalTech FT9769): setup script, diagnostics and a guard. | stable |
-| [`decky-ally-rgb/`](decky-ally-rgb/README.md) | **RGB lighting.** Decky Loader plugin source in [`decky-ally-rgb/decky-plugin/`](decky-ally-rgb/decky-plugin/README.md) plus a KDE Plasma tray applet (`decky-ally-rgb/plasma/`) and `ally-rgb` CLI for RC73XA hardware RGB via HID FEATURE reports + `sysfs`, with boot/sleep resilience and PL/EN UI. Released with `rgb-v*` tags. | stable |
-| [`legacy-easyeffects/`](legacy-easyeffects/README.md) | **Legacy audio.** The old EasyEffects-based plugin. Kept for history, not recommended. | legacy |
+| Plugin | Repository | What it does | Status |
+|---|---|---|---|
+| **Ally Audio** | [`Dragonk/decky-ally-audio`](https://github.com/Dragonk/decky-ally-audio) | Official ASUS/Dolby tuning on native PipeWire, WebRTC microphone enhancement, Decky panel and Plasma applet — no EasyEffects. | **recommended audio** |
+| **Decky Ally RGB** | [`Dragonk/decky-ally-rgb`](https://github.com/Dragonk/decky-ally-rgb) | Hardware RGB for the RC73XA and ROG Ally: HID FEATURE reports + `sysfs`, boot/sleep recovery, PL/EN Decky panel, KDE applet and `ally-rgb` CLI. | stable |
+| **Ally Fingerprint** | [`Dragonk/decky-fingerprint-unlock`](https://github.com/Dragonk/decky-fingerprint-unlock) | FocalTech FT9769 power-button fingerprint reader: Gaming Mode unlock, diagnostics, PL/EN UI, setup script and update-surviving guard. | stable |
+| **Decky OptiScaler** | [`Dragonk/decky-optiscaler`](https://github.com/Dragonk/decky-optiscaler) | Frame generation and upscaling per game from Game Mode: OptiScaler v10, FSR 4.1.2 / FSR 4 Lite, live controls, wiki-driven setup, launcher-aware game discovery. Universal — works beyond the Ally. | stable |
+| **Paddle M1/M2** | [`Dragonk/paddle-m1m2`](https://github.com/Dragonk/paddle-m1m2) | Rear-button (M1/M2) InputPlumber sysext guard that keeps the paddles working across SteamOS updates. | stable |
+| **ROG Ally Audio** | [`Dragonk/decky-rog-ally-audio`](https://github.com/Dragonk/decky-rog-ally-audio) | The old EasyEffects-based audio plugin. Kept for existing users; new setups should use Ally Audio. | legacy |
 
-Modules are independent: install only the ones you need. The one rule is to never run two
-audio DSPs at once — see the note under "Audio" below.
+Each row links to the repository's own README, releases and install instructions.
 
-## Requirements
+## Recommended setup
 
-- SteamOS 3.9 or newer on the RC73XA (other devices are untested here)
-- Decky Loader for the audio tuning source (it generates the presets from the official ASUS package)
-- `sudo` for the two units that must live outside the home directory
+1. **Audio** — install [Ally Audio](https://github.com/Dragonk/decky-ally-audio) and run
+   its `install.sh`. It replaces the EasyEffects stack with a native PipeWire chain.
+2. **RGB** — install [Decky Ally RGB](https://github.com/Dragonk/decky-ally-rgb) from its
+   latest release, then optionally the KDE applet from the same repository.
+3. **Fingerprint** — run the setup script from
+   [Ally Fingerprint](https://github.com/Dragonk/decky-fingerprint-unlock) once, enroll a
+   finger, then install the guard. The Decky plugin is included in the same repository.
+4. **Frame generation** — install
+   [Decky OptiScaler](https://github.com/Dragonk/decky-optiscaler) and pick a game in the
+   panel. It is not device-specific.
+5. **Paddles** — install the guard from
+   [paddle-m1m2](https://github.com/Dragonk/paddle-m1m2) on a device that already has the
+   InputPlumber sysext.
 
-## Audio — `dsp-lite`
+Never run two audio DSPs at once: if the legacy EasyEffects plugin is installed, disable it
+before using Ally Audio.
 
-The chain is generated by the **Ally DSP** Decky plugin from the official ASUS
-"Dolby Atmos driver" package (SHA-256 verified). `dsp-lite` then runs that generated chain
-as a normal virtual sink on native PipeWire:
+## Naming convention
 
-```
-apps → allydsp_in → convolver → EQ (dialog) → multiband compressor (regulator) → limiter
-     → allydsp_out → speakers
-```
+- Device-specific plugins use **`Ally <function>`** (or a name that already contains
+  `Ally`, such as `Decky Ally RGB` and `ROG Ally Audio`).
+- Universal plugins keep their own product name and do **not** pretend to be device-specific
+  — `Decky OptiScaler` is the example.
+- The Decky menu name is a single string from `plugin.json`; Decky Loader does not localize
+  plugin names in the menu. The plugins localize their own title and panel content (PL/EN).
 
-The default sink stays the **physical speaker**, so volume keys, the Steam OSD and mute act
-after the DSP. Microphone enhancement is WebRTC noise suppression + AGC + high-pass.
+## Hardware notes
 
-### Install
-
-1. Install the Ally DSP plugin (source of the tuning) and run its setup once, so
-   `~/homebrew/data/Ally DSP/active/chain.conf` exists.
-2. Copy the scripts and make them executable:
-
-```bash
-install -d ~/ally-dsp-fix/bin
-install -m 755 dsp-lite/bin/*.sh dsp-lite/bin/lv2ls ~/ally-dsp-fix/
-ln -sf ~/ally-dsp-fix/dsp.sh ~/.local/bin/dsp
-```
-
-3. Install the user units:
-
-```bash
-install -d ~/.config/systemd/user
-install -m 644 dsp-lite/units/ally-dsp-{apply.service,apply.path,apply.timer,mic.service,streams.service} ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now ally-dsp-apply.path ally-dsp-apply.timer ally-dsp-mic.service ally-dsp-streams.service
-```
-
-4. Make the unit that Ally DSP writes run the generated chain instead of the smart filter
-   (the drop-in is required on PipeWire 1.6.x — see `dsp-lite/README.md` for why):
-
-```bash
-install -d ~/.config/systemd/user/ally-dsp.service.d
-cat > ~/.config/systemd/user/ally-dsp.service.d/50-render.conf <<'EOF2'
-[Service]
-ExecStart=
-ExecStart=/usr/bin/pipewire -c /home/deck/ally-dsp-fix/render.conf
-Environment="LV2_PATH=/home/deck/homebrew/plugins/Ally DSP/bin/lv2:/usr/lib/lv2"
-EOF2
-systemctl --user daemon-reload
-```
-
-Note the **quotes** around `LV2_PATH`: the plugin directory contains a space, and an
-unquoted value is truncated by systemd, which silently disables the whole chain.
-
-5. Expose `lv2ls` to the plugin's LV2 check (SteamOS ships liblilv but not the CLI) and
-   install the tray applet:
-
-```bash
-sudo install -m 644 dsp-lite/units/lv2ls-bind.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now lv2ls-bind.service
-install -d ~/.local/share/plasma/plasmoids
-cp -r dsp-lite/plasma/org.deck.allydsp ~/.local/share/plasma/plasmoids/
-systemctl --user restart plasma-plasmashell.service
-```
-
-Add the applet to the panel: right-click the system tray → *Configure System Tray* →
-*Entries* → **Ally DSP** → *Always visible*.
-
-### Daily use
-
-```bash
-dsp on | off | toggle | status
-dsp preset movie balanced
-dsp mic on | off
-dsp leveler on | off
-```
-
-The leveler (autogain) is **on** by default: it is what makes quiet dialogue/game audio
-about +6 dB louder than a plain bypass. Turn it off if you prefer untouched dynamics
-(`dsp leveler off` or the switch in the Decky panel / Plasma applet).
-
-Left click the tray icon for the popup, right click for quick profiles. Everything is
-bilingual: Polish or English follows the system locale.
-
-### Do not stack DSPs
-
-If the legacy EasyEffects variant is also installed, disable it before using `dsp-lite`
-(`systemctl --user disable --now decky-rog-ally-audio-*`). Two DSPs in one path make every
-listening test meaningless.
-
-On CachyOS and Bazzite there is a **third** chain shipped by the distribution:
-`/etc/pipewire/pipewire.conf.d/filter-chain.conf` -> a virtual sink called **ROG Ally/X**
-(with the Bazzite convolver). Its `node.target` points at `pci-0000_09_00.6`, which does not
-exist on the Xbox Ally X (the codec is at `pci-0000_64_00.6`), so its output used to be
-re-routed into `allydsp_in` and every sound went through two DSPs.
-
-The installer now detects CachyOS/Bazzite and moves that file aside
-(`filter-chain.conf.disabled-by-ally-audio`, fully reversible). You can also do it later by
-hand with `./dsp-lite/fix-distro.sh`. At runtime `apply.sh` also refuses to let
-`ROG Ally/X corrected` feed `allydsp_in`, and `streams.sh` never moves the outputs of other
-filter chains, so stacking cannot come back after a package update.
-
-### CachyOS / Bazzite notes
-
-* Everything user-facing is distro-agnostic: `dsp on|off|toggle|status|preset`,
-  `dsp mic on|off`. The state lives in `~/ally-dsp-fix/state.json`, **not** in the Decky
-  plugin's `settings.json` (the SteamOS plugin was named `Ally DSP`, the newer one is
-  `ally-audio`; that name mismatch is why the ON/OFF switch used to do nothing).
-* The physical sink name is auto-detected if the PCI address differs from SteamOS.
-* `apply.sh` keeps the chain alive and re-creates the microphone module after a PipeWire
-  restart (the 3-minute timer is the self-heal path).
-* Volume curve: PipeWire uses a **cubic** scale, so 8 % on the slider is about −66 dB
-  (Windows is much louder at the same percentage). At 100 % both systems reach 0 dBFS;
-  compare loudness at high slider positions, not at 10-20 %.
-* The `[Unit]` files still assume the Decky home directory (`/home/deck`); `dsp.sh` and
-  friends use `$HOME`, so they also work for another username after editing the units.
-
-### What was measured
-
-* linear stage matches the official FIR with **max 0.01 dB** deviation
-* dynamic range across −60…0 dBFS: **18.7 dB** broadband, limiter holds −1.0 dBFS
-* chain processes after a plain service restart: **+2.89 dB** (null target), **+9.34 dB**
-  at −40 dBFS
-* cost: **5.49 %** of one core, 46 MB RSS
-* parity with Windows: regulator on, bass off, **leveler/autogain on in the shipped preset**
-  (it is what makes quiet content ~+6 dB louder than a plain bypass), default profile `movie`
-* measured on CachyOS (RC73XA, same pink noise, internal mic, 40 % volume): bypass = 0 dB,
-  Ally DSP = **+6.1 dB** overall (+8…12 dB at 1-4 kHz), Bazzite `game.wav` convolver =
-  **-2.3 dB** overall (-10…-15 dB at 0.5-4 kHz, i.e. wrong for this device)
-
-## Rear buttons — `paddle-m1m2`
-
-See [`paddle-m1m2/README.md`](paddle-m1m2/README.md). The guard re-applies the
-InputPlumber sysext after SteamOS updates; install its unit and timer as described there.
-
-## Fingerprint — `fingerprint-ft9769`
-
-See [`fingerprint-ft9769/README.md`](fingerprint-ft9769/README.md). Run
-`fingerprint-ft9769-setup.sh` once, then enable the guard unit/timer it installs.
-
-## RGB lighting — `decky-ally-rgb`
-
-See [`decky-ally-rgb/README.md`](decky-ally-rgb/README.md). The plugin source
-lives in [`decky-ally-rgb/decky-plugin/`](decky-ally-rgb/decky-plugin/) and is
-released from this repository with `rgb-v*` tags. Install the newest release
-with `bash decky-ally-rgb/install.sh` (or run the one-liner from the module
-README).
-
-## Legacy audio
-
-`legacy-easyeffects/` holds the old EasyEffects-based plugin. It works, but it needs the
-EasyEffects Flatpak running and duplicates volume handling. New setups should use
-`dsp-lite`.
+- SteamOS replaces `/usr` on major updates. The fingerprint and paddle modules ship systemd
+  guards that repair their stack after an update; the audio stack is reinstalled with its
+  installer.
+- The RC73XA has two fingerprint variants: FocalTech FT9769 (`2808:a78a`, supported) and
+  Egis (`1c7a:0588`, different hardware).
+- RGB and audio both touch hardware owned by other daemons. Do not let HHD, InputPlumber or
+  another RGB daemon manage the same LEDs.
+- The Dolby tuning is never redistributed here; it is downloaded from ASUS and verified by
+  hash.
 
 ## License and credits
 
-Repository code: see [`LICENSE`](LICENSE). The Dolby tuning is never redistributed — it is
-downloaded from ASUS and verified by hash. Credits: Valve (PipeWire setup patterns),
-`bassobr/Ally DSP` and `ernsto-12/decky-ally-dsp` (tuning conversion and Dolby engine
-research), LSP LV2 plugins (LGPL-3).
+The tracker text is MIT (see [`LICENSE`](LICENSE)). Each plugin repository carries its own
+license and credits. The audio work builds on Valve's PipeWire patterns, `bassobr/Ally DSP`
+and `ernsto-12/decky-ally-dsp`; the RGB and fingerprint modules build on the work of their
+respective upstream projects, listed in their repositories.
