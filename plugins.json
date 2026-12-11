@@ -1,6 +1,6 @@
 {
   "device": "ASUS ROG Xbox Ally X (RC73XA)",
-  "updated": "2026-12-06",
+  "updated": "2026-12-11",
   "plugins": [
     {
       "id": "ally-audio",
@@ -41,6 +41,14 @@
       "type": "script",
       "status": "stable",
       "description": "Rear-button InputPlumber sysext guard for SteamOS updates."
+    },
+    {
+      "id": "plasma-tdp-control",
+      "name": "TDP Control",
+      "repo": "https://github.com/Dragonk/plasma-tdp-control",
+      "type": "plasma",
+      "status": "stable",
+      "description": "KDE Plasma tray applet and tdpctl CLI for performance profile, TDP limit, GPU clock and charge limit; steamos-manager based with asus-armoury fallback."
     },
     {
       "id": "rog-ally-audio",

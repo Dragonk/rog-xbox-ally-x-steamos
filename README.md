@@ -17,6 +17,7 @@ Plasma 6.7.3, PipeWire 1.6.8, WirePlumber 0.5.18.
 | **Ally Fingerprint** | [`Dragonk/decky-fingerprint-unlock`](https://github.com/Dragonk/decky-fingerprint-unlock) | FocalTech FT9769 power-button fingerprint reader: Gaming Mode unlock, diagnostics, PL/EN UI, setup script and update-surviving guard. | stable |
 | **Decky OptiScaler** | [`Dragonk/decky-optiscaler`](https://github.com/Dragonk/decky-optiscaler) | Frame generation and upscaling per game from Game Mode: OptiScaler v10, FSR 4.1.2 / FSR 4 Lite, live controls, wiki-driven setup, launcher-aware game discovery. Universal — works beyond the Ally. | stable |
 | **Paddle M1/M2** | [`Dragonk/paddle-m1m2`](https://github.com/Dragonk/paddle-m1m2) | Rear-button (M1/M2) InputPlumber sysext guard that keeps the paddles working across SteamOS updates. | stable |
+| **TDP Control** | [`Dragonk/plasma-tdp-control`](https://github.com/Dragonk/plasma-tdp-control) | KDE Plasma tray applet and `tdpctl` CLI for the performance profile, TDP limit, GPU clock and charge limit. Uses `steamos-manager` (the Steam QAM mechanism) with an `asus-armoury` fallback when `TdpLimit1` is not exported. | stable |
 | **ROG Ally Audio** | [`Dragonk/decky-rog-ally-audio`](https://github.com/Dragonk/decky-rog-ally-audio) | The old EasyEffects-based audio plugin. Kept for existing users; new setups should use Ally Audio. | legacy |
 
 Each row links to the repository's own README, releases and install instructions.
